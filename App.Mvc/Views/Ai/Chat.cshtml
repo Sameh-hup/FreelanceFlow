@@ -1,0 +1,239 @@
+@{
+    ViewData["Title"] = "AI Assistant";
+}
+
+<!-- Page Header -->
+<div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="page-title fs-4 fw-bold text-dark mb-1">
+            <i class="bi bi-stars me-2 text-primary"></i>AI Assistant
+        </h1>
+        <p class="page-subtitle text-secondary-ff text-sm mb-0">
+            Ask about your projects, tasks, and invoices — or let AI take action for you.
+        </p>
+    </div>
+    <button class="btn btn-sm btn-ghost-ff" id="clearChatBtn" title="Clear conversation">
+        <i class="bi bi-trash3 me-1"></i>Clear
+    </button>
+</div>
+
+<!-- Chat Window -->
+<div class="ff-card p-0 d-flex flex-column" style="height: calc(100vh - 220px); min-height: 480px;">
+
+    <!-- Messages Area -->
+    <div class="flex-grow-1 overflow-y-auto p-4" id="chatMessages" style="scroll-behavior: smooth;">
+
+        <!-- Welcome message -->
+        <div class="d-flex gap-3 mb-4" id="welcomeMessage">
+            <div class="avatar-ff avatar-sm avatar-indigo flex-shrink-0 mt-1">
+                <i class="bi bi-stars"></i>
+            </div>
+            <div style="max-width: 75%;">
+                <div class="ff-card p-3 mb-1" style="border-radius: 4px 16px 16px 16px;">
+                    <p class="mb-2 text-sm">👋 Hi! I'm your FreelanceFlow AI assistant. I can help you:</p>
+                    <ul class="mb-0 text-sm ps-3">
+                        <li>View your <strong>overdue tasks</strong> and project status</li>
+                        <li>Get a <strong>summary of your invoices</strong> and pending payments</li>
+                        <li>See full details of any <strong>specific project</strong></li>
+                        <li><strong>Add tasks or milestones</strong> directly to your projects</li>
+                        <li><strong>Update task status</strong> (Pending → In Progress → Completed)</li>
+                    </ul>
+                </div>
+                <span class="text-xs text-muted-ff ms-1">FreelanceFlow AI</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Input Bar -->
+    <div class="border-top p-3">
+        <form id="chatForm" class="d-flex gap-2 align-items-end">
+            @Html.AntiForgeryToken()
+            <div class="flex-grow-1">
+                <textarea
+                    id="userInput"
+                    class="form-control text-sm"
+                    rows="1"
+                    placeholder="Ask me about your projects, tasks, or invoices..."
+                    style="resize: none; border-radius: 12px; max-height: 120px; overflow-y: auto;"
+                    autocomplete="off"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary-ff px-3 flex-shrink-0" id="sendBtn" style="border-radius: 12px; height: 42px;">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+        <div class="text-xs text-muted-ff mt-2 text-center">
+            AI can make mistakes. Always review actions before relying on them.
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const clearBtn = document.getElementById('clearChatBtn');
+
+    // ── Auto-resize textarea ──────────────────────────────────────────
+    userInput.addEventListener('input', () => {
+        userInput.style.height = 'auto';
+        userInput.style.height = Math.min(userInput.scrollHeight, 120) + 'px';
+    });
+
+    // ── Send on Enter (Shift+Enter = newline) ─────────────────────────
+    userInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+    });
+
+    // ── Clear chat ────────────────────────────────────────────────────
+    clearBtn.addEventListener('click', () => {
+        const msgs = chatMessages.querySelectorAll('.chat-bubble-row');
+        msgs.forEach(m => m.remove());
+        document.getElementById('welcomeMessage')?.classList.remove('d-none');
+    });
+
+    // ── Helpers ───────────────────────────────────────────────────────
+    function scrollBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function formatMessage(text) {
+        // Basic markdown-like formatting for AI output
+        return text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/\n/g, '<br>');
+    }
+
+    function appendMessage(role, text) {
+        const isUser = role === 'user';
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const row = document.createElement('div');
+        row.className = `d-flex gap-3 mb-4 chat-bubble-row ${isUser ? 'flex-row-reverse' : ''}`;
+
+        if (isUser) {
+            row.innerHTML = `
+                <div class="avatar-ff avatar-sm bg-secondary text-white flex-shrink-0 mt-1" style="border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-size:14px;">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <div style="max-width: 75%;">
+                    <div class="p-3 mb-1 text-white text-sm"
+                         style="background: var(--color-primary); border-radius: 16px 4px 16px 16px; word-break: break-word;">
+                        ${formatMessage(text)}
+                    </div>
+                    <span class="text-xs text-muted-ff d-block text-end me-1">${time}</span>
+                </div>`;
+        } else {
+            row.innerHTML = `
+                <div class="avatar-ff avatar-sm avatar-indigo flex-shrink-0 mt-1">
+                    <i class="bi bi-stars"></i>
+                </div>
+                <div style="max-width: 75%;">
+                    <div class="ff-card p-3 mb-1 text-sm"
+                         style="border-radius: 4px 16px 16px 16px; word-break: break-word;">
+                        ${formatMessage(text)}
+                    </div>
+                    <span class="text-xs text-muted-ff ms-1">${time}</span>
+                </div>`;
+        }
+
+        chatMessages.appendChild(row);
+        scrollBottom();
+    }
+
+    function appendThinking() {
+        const row = document.createElement('div');
+        row.className = 'd-flex gap-3 mb-4 chat-bubble-row';
+        row.id = 'thinkingBubble';
+        row.innerHTML = `
+            <div class="avatar-ff avatar-sm avatar-indigo flex-shrink-0 mt-1">
+                <i class="bi bi-stars"></i>
+            </div>
+            <div>
+                <div class="ff-card p-3 text-sm text-muted-ff" style="border-radius: 4px 16px 16px 16px;">
+                    <span class="thinking-dots">
+                        <span>.</span><span>.</span><span>.</span>
+                    </span>
+                </div>
+            </div>`;
+        chatMessages.appendChild(row);
+        scrollBottom();
+    }
+
+    function removeThinking() {
+        document.getElementById('thinkingBubble')?.remove();
+    }
+
+    // ── Submit ────────────────────────────────────────────────────────
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        // Hide welcome message on first send
+        document.getElementById('welcomeMessage')?.classList.add('d-none');
+
+        appendMessage('user', message);
+        userInput.value = '';
+        userInput.style.height = 'auto';
+        sendBtn.disabled = true;
+        userInput.disabled = true;
+        appendThinking();
+
+        try {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            const res = await fetch('/Ai/Chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({ message })
+            });
+
+            removeThinking();
+
+            if (!res.ok) {
+                appendMessage('ai', '⚠️ Something went wrong. Please try again.');
+                return;
+            }
+
+            const data = await res.json();
+            appendMessage('ai', data.reply ?? '⚠️ No response received.');
+
+        } catch (err) {
+            removeThinking();
+            appendMessage('ai', '⚠️ Could not reach the server. Check your connection.');
+        } finally {
+            sendBtn.disabled = false;
+            userInput.disabled = false;
+            userInput.focus();
+        }
+    });
+</script>
+
+<style>
+    /* Thinking animation */
+    .thinking-dots span {
+        animation: blink 1.4s infinite;
+        font-size: 20px;
+        line-height: 1;
+    }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @@keyframes blink {
+        0%, 80%, 100% { opacity: 0; }
+        40%            { opacity: 1; }
+    }
+
+    /* Avatar icon centering */
+    .avatar-ff i { font-size: 14px; }
+</style>
+}

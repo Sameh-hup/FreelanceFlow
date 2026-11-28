@@ -94,6 +94,11 @@
                 <i class="bi bi-receipt"></i>
                 <span>Invoices</span>
             </a>
+            <div class="nav-section-title mt-2">AI</div>
+            <a asp-controller="Ai" asp-action="Chat" class="sidebar-nav-item @(currentController == "Ai" ? "active" : "")">
+                <i class="bi bi-stars"></i>
+                <span>AI Assistant</span>
+            </a>
         }
     </nav>
 

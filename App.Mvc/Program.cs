@@ -3,6 +3,8 @@ using App.DAL.Data;
 using App.Mvc.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.AI;
+using System.ClientModel;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,11 +17,33 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
 });
 
-// Add Identity Services (like CityLibrary)
+// Add Identity Services 
 builder.Services.AddIdentityServices();
 
 // Add BLL Services
 builder.Services.AddBllServices();
+
+// AI chat
+builder.Services.AddChatClient(sp =>
+{
+    var config = builder.Configuration;
+
+    IChatClient chatClient = new OpenAI.Chat.ChatClient(
+        config["Ai:Model"],
+        new ApiKeyCredential(config["Ai:ApiKey"]!),
+        new OpenAI.OpenAIClientOptions()
+        {
+            Endpoint = new Uri(config["Ai:BaseUri"]!)
+        })
+      .AsIChatClient()
+      .AsBuilder()
+      .UseFunctionInvocation(configure : inv =>
+      {
+          inv.AllowConcurrentInvocation = false;
+      })
+      .Build();
+    return chatClient;
+});
 
 var app = builder.Build();
 
