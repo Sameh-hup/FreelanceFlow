@@ -5,6 +5,7 @@ using App.Mvc.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace App.Mvc.Controllers;
 
@@ -15,17 +16,20 @@ public class ClientsController : Controller
     private readonly IAuthService _authService;
     private readonly UserManager<User> _userManager;
     private readonly IEmailService _emailService;
+    private readonly ILogger<ClientsController> _logger;
 
     public ClientsController(
         IClientService clientService,
         IAuthService authService,
         UserManager<User> userManager,
-        IEmailService emailService)
+        IEmailService emailService,
+        ILogger<ClientsController> logger)
     {
         _clientService = clientService;
         _authService = authService;
         _userManager = userManager;
         _emailService = emailService;
+        _logger = logger;
     }
 
     private async Task<string?> GetFreelancerIdAsync()
@@ -143,6 +147,20 @@ public class ClientsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    private static bool IsValidEmail(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return false;
+        try
+        {
+            var addr = new System.Net.Mail.MailAddress(email.Trim());
+            return addr.Address == email.Trim();
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Invite(int clientId, string clientEmail)
@@ -150,39 +168,87 @@ public class ClientsController : Controller
         var freelancerId = await GetFreelancerIdAsync();
         if (freelancerId == null) return Challenge();
 
+        if (!IsValidEmail(clientEmail))
+        {
+            TempData["ErrorMessage"] = "Enter a valid email address for the client.";
+            return RedirectToAction(nameof(Index));
+        }
+        clientEmail = clientEmail.Trim();
+
+        // Step 1: create the invite. This revokes the client's older invites,
+        // so from here on the link must always reach the freelancer.
+        string activationUrl;
+        string clientName;
+        bool baseUrlConfigured;
         try
         {
             var inviteLink = await _authService.GenerateClientInvitationLinkAsync(clientId, clientEmail, freelancerId);
-            //var activationUrl = Url.Action("ClientInvite", "Account", new { token = inviteLink }, Request.Scheme);
-            var activationUrl = inviteLink.StartsWith("http")
-            ? inviteLink
-            : $"{Request.Scheme}://{Request.Host}{inviteLink}";
-            //TempData["SuccessMessage"] = $"Invitation generated! Activation link: {activationUrl}";
-            //TempData["InviteLink"] = activationUrl;
+            baseUrlConfigured = inviteLink.StartsWith("http");
+            activationUrl = baseUrlConfigured
+                ? inviteLink
+                : $"{Request.Scheme}://{Request.Host}{inviteLink}";
+
             var client = await _clientService.GetClientByIdAsync(clientId, freelancerId);
-            if (client == null) return Challenge();
-            var clientName = client.CompanyName ?? "valued Client";
-
-            //message body html 
-            var emailBody = $@"
-        <div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;'>
-            <h2 style='color: #4f46e5;'>Welcome to FreelanceFlow!</h2>
-            <p>Hello <strong>{clientName}</strong>,</p>
-            <p>You have been invited to join the FreelanceFlow Client Portal. You can track your projects, view milestones, and manage invoices easily.</p>
-            <div style='text-align: center; margin: 30px 0;'>
-                <a href='{activationUrl}' style='background-color: #4f46e5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;'>
-                    Activate Your Account
-                </a>
-            </div>
-            <p style='color: #64748b; font-size: 13px;'>If the button doesn't work, copy and paste this link in your browser:<br/><a href='{activationUrl}'>{activationUrl}</a></p>
-        </div>";
-
-            await _emailService.SendEmailAsync(clientEmail, "Invitation to FreelanceFlow Client Portal", emailBody);
-            TempData["SuccessMessage"] = $"Invitation email sent successfully to {clientEmail}!";
+            clientName = client?.CompanyName ?? "";
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _logger.LogWarning(ex, "Invite refused for client {ClientId}", clientId);
+            TempData["ErrorMessage"] = "Client not found or not yours.";
+            return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Failed to send invitation: {ex.Message}";
+            _logger.LogError(ex, "Could not create invitation for client {ClientId}", clientId);
+            TempData["ErrorMessage"] = "Could not create the invitation. Please try again.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Always show the link, whether or not the email goes out.
+        TempData["InviteLink"] = activationUrl;
+        TempData["InviteEmail"] = clientEmail;
+
+        var host = Request.Host.Host;
+        var isLocal = host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+                      || host == "127.0.0.1" || host == "::1" || host == "[::1]";
+        if (!baseUrlConfigured && isLocal)
+        {
+            TempData["InviteLocalNote"] = "This link only works on your machine until App:BaseUrl is set.";
+        }
+
+        // Step 2: send the email.
+        try
+        {
+            var safeName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(clientName) ? "valued Client" : clientName);
+            var safeUrl = WebUtility.HtmlEncode(activationUrl);
+
+            var emailBody = $@"
+        <div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;'>
+            <h2 style='color: #4f46e5;'>Welcome to FreelanceFlow!</h2>
+            <p>Hello <strong>{safeName}</strong>,</p>
+            <p>You have been invited to join the FreelanceFlow Client Portal. You can track your projects, view milestones, and manage invoices easily.</p>
+            <div style='text-align: center; margin: 30px 0;'>
+                <a href='{safeUrl}' style='background-color: #4f46e5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;'>
+                    Activate Your Account
+                </a>
+            </div>
+            <p style='color: #64748b; font-size: 13px;'>If the button doesn't work, copy and paste this link in your browser:<br/><a href='{safeUrl}'>{safeUrl}</a></p>
+        </div>";
+
+            await _emailService.SendEmailAsync(clientEmail, "Invitation to FreelanceFlow Client Portal", emailBody);
+            TempData["InviteStatus"] = "sent";
+        }
+        catch (EmailConfigurationException ex)
+        {
+            _logger.LogError(ex, "Email settings are not configured correctly");
+            TempData["InviteStatus"] = "failed";
+            TempData["ErrorMessage"] = "Email settings are missing or still placeholders. Set Email:SenderEmail and Email:Password. You can send the link below yourself.";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to send invitation email for client {ClientId}", clientId);
+            TempData["InviteStatus"] = "failed";
+            TempData["ErrorMessage"] = "Could not send the email. Check the server settings. You can send the link below yourself.";
         }
 
         return RedirectToAction(nameof(Index));

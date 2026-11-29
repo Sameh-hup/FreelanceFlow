@@ -90,11 +90,11 @@ public class TasksController : Controller
                 Priority = taskPriority,
                 DueDate = dueDate
             };
-            var success = await _taskService.UpdateTaskAsync(task);
+            var success = await _taskService.UpdateTaskAsync(task, user.Id);
             if (success)
                 TempData["SuccessMessage"] = "Task updated successfully.";
             else
-                TempData["ErrorMessage"] = "Could not update task.";
+                TempData["ErrorMessage"] = "Task not found or you do not have access to it.";
         }
         catch (Exception ex)
         {
@@ -108,11 +108,11 @@ public class TasksController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
-        var success = await _taskService.DeleteTaskAsync(taskId);
+        var success = await _taskService.DeleteTaskAsync(taskId, user.Id);
         if (success)
             TempData["SuccessMessage"] = "Task deleted successfully.";
         else
-            TempData["ErrorMessage"] = "Could not delete task.";
+            TempData["ErrorMessage"] = "Task not found or you do not have access to it.";
         return RedirectToAction("Details", "Projects", new { id = projectId });
     }
 

@@ -130,44 +130,65 @@ public class TaskService : ITaskService
         return task.Status != TaskItemStatus.Completed && task.DueDate < _clock.CairoToday;
     }
 
-    public async Task<bool> UpdateTaskAsync(TaskItem updatedTask)
+    private async Task<TaskItem?> FindOwnedTaskAsync(int taskId, string freelancerId)
     {
-        var task = await _taskRepository.GetByIdAsync(updatedTask.ID);
-        if(task == null) return false;
+        return await _context.Tasks
+            .Include(t => t.Milestone)
+                .ThenInclude(m => m.Project)
+                    .ThenInclude(p => p.Client)
+            .FirstOrDefaultAsync(t => t.ID == taskId
+                                      && t.Milestone.Project.Client.UserID == freelancerId
+                                      && !t.Milestone.Project.Client.IsDeleted);
+    }
+
+    private async Task<Milestone?> FindOwnedMilestoneAsync(int milestoneId, string freelancerId)
+    {
+        return await _context.Milestones
+            .Include(m => m.Project)
+                .ThenInclude(p => p.Client)
+            .FirstOrDefaultAsync(m => m.ID == milestoneId
+                                      && m.Project.Client.UserID == freelancerId
+                                      && !m.Project.Client.IsDeleted);
+    }
+
+    public async Task<bool> UpdateTaskAsync(TaskItem updatedTask, string freelancerId)
+    {
+        var task = await FindOwnedTaskAsync(updatedTask.ID, freelancerId);
+        if (task == null) return false;
 
         task.Title = updatedTask.Title;
         task.Priority = updatedTask.Priority;
         task.DueDate = updatedTask.DueDate;
-        
-        _taskRepository.Update(task);
-        return await _taskRepository.SaveChangesAsync() > 0;
 
+        return await _context.SaveChangesAsync() > 0;
     }
 
-    public async Task<bool> DeleteTaskAsync(int TaskId )
+    public async Task<bool> DeleteTaskAsync(int taskId, string freelancerId)
     {
-        var task = await _taskRepository.GetByIdAsync(TaskId);
-        if (task == null)return false;
-        _taskRepository.Delete(task);
-        return await _taskRepository.SaveChangesAsync() > 0;
+        var task = await FindOwnedTaskAsync(taskId, freelancerId);
+        if (task == null) return false;
+
+        _context.Tasks.Remove(task);
+        return await _context.SaveChangesAsync() > 0;
     }
 
-    public async Task<bool> UpdateMilestoneAsync(Milestone updatedMilestone)
+    public async Task<bool> UpdateMilestoneAsync(Milestone updatedMilestone, string freelancerId)
     {
-        var milestone = await _milestoneRepository.GetByIdAsync(updatedMilestone.ID);
+        var milestone = await FindOwnedMilestoneAsync(updatedMilestone.ID, freelancerId);
         if (milestone == null) return false;
+
         milestone.Name = updatedMilestone.Name;
         milestone.DueDate = updatedMilestone.DueDate;
-        _milestoneRepository.Update(milestone);
-        return await _milestoneRepository.SaveChangesAsync() > 0;
+
+        return await _context.SaveChangesAsync() > 0;
     }
 
-    public async Task<bool> DeleteMilestoneAsync(int milestoneId)
+    public async Task<bool> DeleteMilestoneAsync(int milestoneId, string freelancerId)
     {
-        var milestone = await _milestoneRepository.GetByIdAsync(milestoneId);
+        var milestone = await FindOwnedMilestoneAsync(milestoneId, freelancerId);
         if (milestone == null) return false;
-        _milestoneRepository.Delete(milestone);
-        return await _milestoneRepository.SaveChangesAsync() > 0;
-    }
 
+        _context.Milestones.Remove(milestone);
+        return await _context.SaveChangesAsync() > 0;
+    }
 }

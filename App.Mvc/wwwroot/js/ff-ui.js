@@ -43,4 +43,108 @@
     document.querySelectorAll('[data-ff-toast]').forEach(function(n,i){
       setTimeout(function(){ffToast(n.dataset.ffToast,n.dataset.title||n.textContent.trim(),n.dataset.msg||'');},250+i*180);n.style.display='none';});
   });
+  /* Themed form validation: replaces the browser's native validation bubble.
+     Controls still block submit exactly as before (required, pattern, min, max, minlength, type...).
+     Optional hooks on a control: data-ff-msg="..." (any error) or data-ff-msg-required / -type / -pattern / -min / -max / -step / -minlength / -maxlength.
+     Opt out per form with data-ff-native. Forms with novalidate (e.g. jQuery Validate pages) never fire 'invalid', so they are left alone. */
+  (function(){
+    var batch=false;
+    var VOWEL=/^[aeiou]/i;
+    function labelOf(el){
+      var l=null;
+      if(el.id){l=document.querySelector('label[for="'+(window.CSS&&CSS.escape?CSS.escape(el.id):el.id)+'"]');}
+      if(!l&&el.closest){var w=el.closest('.mb-3,.form-group,.col-md-6,.col-12');if(w)l=w.querySelector('label');}
+      if(!l)return '';
+      var t=(l.textContent||'').replace(/[*:]/g,' ').replace(/\s+/g,' ').trim();
+      t=t.replace(/\s+ID$/i,'');
+      return t.toLowerCase();
+    }
+    function aOrAn(w){return (VOWEL.test(w)?'an ':'a ')+w;}
+    function msgFor(el){
+      var d=el.dataset||{},v=el.validity,tp=(el.type||'').toLowerCase();
+      if(d.ffMsg)return d.ffMsg;
+      if(v.valueMissing){
+        if(d.ffMsgRequired)return d.ffMsgRequired;
+        if(el.tagName==='SELECT'||tp==='radio'){var n=labelOf(el);return n?'Please select '+aOrAn(n)+'.':'Please select an option.';}
+        if(tp==='checkbox')return 'Please tick this box to continue.';
+        if(tp==='file')return 'Please choose a file.';
+        return 'This field is required.';
+      }
+      if(v.typeMismatch){
+        if(d.ffMsgType)return d.ffMsgType;
+        if(tp==='email')return 'Enter a valid email address.';
+        if(tp==='url')return 'Enter a valid URL, including https://';
+        return 'Enter a valid value.';
+      }
+      if(v.badInput){
+        if(d.ffMsgType)return d.ffMsgType;
+        if(tp==='number')return 'Enter a valid number.';
+        if(tp==='date'||tp==='datetime-local'||tp==='month'||tp==='week'||tp==='time')return 'Enter a valid date.';
+        return 'Enter a valid value.';
+      }
+      if(v.rangeUnderflow)return d.ffMsgMin||('Value must be at least '+(el.min||'')+'.');
+      if(v.rangeOverflow)return d.ffMsgMax||('Value must be at most '+(el.max||'')+'.');
+      if(v.stepMismatch)return d.ffMsgStep||'Enter a valid value (check the number of decimals).';
+      if(v.tooShort)return d.ffMsgMinlength||('Use at least '+el.minLength+' characters.');
+      if(v.tooLong)return d.ffMsgMaxlength||('Use at most '+el.maxLength+' characters.');
+      if(v.patternMismatch)return d.ffMsgPattern||el.title||'Enter a value in the requested format.';
+      if(v.customError&&el.validationMessage)return el.validationMessage;
+      return 'Please check this field.';
+    }
+    function hasOwnMessage(el){
+      var n=el.nextElementSibling;
+      while(n){
+        if(n.matches&&n.matches('.field-validation-error')&&n.textContent.trim())return true;
+        if(n.matches&&n.matches('input,select,textarea,.ff-field-err'))break;
+        n=n.nextElementSibling;
+      }
+      return false;
+    }
+    function clear(el){
+      if(!el||!el.classList)return;
+      el.classList.remove('ff-invalid');el.removeAttribute('aria-invalid');
+      var id=el.getAttribute('data-ff-err-id');
+      if(id){var m=document.getElementById(id);if(m)m.remove();el.removeAttribute('data-ff-err-id');
+        var db=el.getAttribute('aria-describedby');
+        if(db){db=db.split(' ').filter(function(x){return x!==id;}).join(' ');if(db)el.setAttribute('aria-describedby',db);else el.removeAttribute('aria-describedby');}}
+    }
+    function clearForm(f){if(!f||!f.querySelectorAll)return;f.querySelectorAll('.ff-invalid').forEach(clear);}
+    var uid=0;
+    function show(el,text){
+      clear(el);
+      var m=document.createElement('div');m.className='ff-field-err';m.setAttribute('role','alert');
+      m.id='ff-err-'+(++uid);m.innerHTML='<i class="bi bi-exclamation-circle"></i><span></span>';
+      m.lastChild.textContent=text;
+      var tp=(el.type||'').toLowerCase(),anchor=el;
+      if(tp==='radio'||tp==='checkbox'){
+        var w=el.closest('.mb-3,.form-group,.col-md-6,.col-12')||el.parentNode;w.appendChild(m);
+      }else{
+        var ig=el.closest&&el.closest('.input-group');if(ig)anchor=ig;
+        anchor.parentNode.insertBefore(m,anchor.nextSibling);
+      }
+      el.classList.add('ff-invalid');el.setAttribute('aria-invalid','true');el.setAttribute('data-ff-err-id',m.id);
+      var db=el.getAttribute('aria-describedby');el.setAttribute('aria-describedby',(db?db+' ':'')+m.id);
+    }
+    document.addEventListener('invalid',function(e){
+      var el=e.target;if(!el||!el.form||el.form.hasAttribute('data-ff-native'))return;
+      e.preventDefault();
+      if(!hasOwnMessage(el))show(el,msgFor(el));
+      if(!batch){
+        batch=true;
+        try{el.focus({preventScroll:true});}catch(x){}
+        try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(x){}
+        setTimeout(function(){batch=false;},0);
+      }
+    },true);
+    function onEdit(e){
+      var el=e.target;if(!el||!el.classList)return;
+      if((el.type||'')==='radio'&&el.name&&el.form){
+        el.form.querySelectorAll('input[type=radio]').forEach(function(r){if(r.name===el.name)clear(r);});
+      }else clear(el);
+    }
+    document.addEventListener('input',onEdit,true);
+    document.addEventListener('change',onEdit,true);
+    document.addEventListener('submit',function(e){clearForm(e.target);},false);
+    document.addEventListener('reset',function(e){clearForm(e.target);},false);
+  })();
 })();

@@ -16,14 +16,44 @@
     </div>
 </div>
 
-@if (TempData["InviteLink"] != null)
+<style>
+    .ff-invite-card.is-sent { border-left: 3px solid var(--color-success, #22c55e); }
+    .ff-invite-card.is-failed { border-left: 3px solid var(--color-warning, #f59e0b); }
+    .ff-invite-link { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .75rem; }
+</style>
+
+@if (TempData["InviteLink"] is string inviteLink)
 {
-    <div class="alert alert-info alert-dismissible fade show p-3 mb-4 rounded-3 d-flex align-items-center justify-content-between" role="alert">
-        <div>
-            <div class="fw-semibold text-sm mb-1"><i class="bi bi-link-45deg me-1"></i> Client Invitation Link Created:</div>
-            <code class="user-select-all text-xs bg-white p-1 rounded border">@TempData["InviteLink"]</code>
+    var inviteSent = (TempData["InviteStatus"] as string) == "sent";
+    var inviteLocalNote = TempData["InviteLocalNote"] as string;
+    <div class="ff-card p-3 mb-4 ff-invite-card @(inviteSent ? "is-sent" : "is-failed")" role="status">
+        <div class="d-flex align-items-start gap-2 mb-2">
+            <i class="bi @(inviteSent ? "bi-check-circle-fill text-success" : "bi-exclamation-triangle-fill text-warning") mt-1"></i>
+            <div class="flex-grow-1">
+                <div class="fw-semibold text-sm">
+                    @if (inviteSent)
+                    {
+                        <span>Invitation email sent to @TempData["InviteEmail"]</span>
+                    }
+                    else
+                    {
+                        <span>Email was not sent. The invitation is ready, send this link yourself.</span>
+                    }
+                </div>
+                <div class="text-xs text-secondary-ff">Single-use link, valid for 7 days. Any older invite for this client is now cancelled.</div>
+            </div>
+            <button type="button" class="btn-close" aria-label="Close" onclick="this.closest('.ff-invite-card').remove()"></button>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div class="d-flex align-items-center gap-2">
+            <input type="text" id="inviteLinkInput" class="form-control form-control-sm ff-invite-link" value="@inviteLink" readonly dir="ltr" onfocus="this.select()" />
+            <button type="button" id="copyInviteBtn" class="btn btn-sm btn-primary-ff text-nowrap" onclick="copyInviteLink()">
+                <i class="bi bi-clipboard me-1"></i><span>Copy link</span>
+            </button>
+        </div>
+        @if (!string.IsNullOrEmpty(inviteLocalNote))
+        {
+            <div class="text-xs mt-2 text-warning" dir="auto"><i class="bi bi-info-circle me-1"></i>@inviteLocalNote</div>
+        }
     </div>
 }
 
@@ -157,6 +187,29 @@
 
 @section Scripts {
     <script>
+        function copyInviteLink() {
+            var input = document.getElementById('inviteLinkInput');
+            var btn = document.getElementById('copyInviteBtn');
+            if (!input || !btn) return;
+            var label = btn.querySelector('span');
+            function done(ok) {
+                if (label) label.textContent = ok ? 'Copied' : 'Press Ctrl+C';
+                if (window.ffToast && ok) { try { window.ffToast('success', 'Link copied', 'Invitation link is in your clipboard.'); } catch (e) { } }
+                setTimeout(function () { if (label) label.textContent = 'Copy link'; }, 2000);
+            }
+            function fallback() {
+                input.focus(); input.select();
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) { }
+                done(ok);
+            }
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(input.value).then(function () { done(true); }, fallback);
+            } else {
+                fallback();
+            }
+        }
+
         function openInviteModal(clientId, clientName) {
             document.getElementById('modalClientId').value = clientId;
             document.getElementById('modalClientName').textContent = clientName;

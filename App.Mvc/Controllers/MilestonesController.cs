@@ -66,12 +66,12 @@ public class MilestonesController : Controller
                 Name = name,
                 DueDate = dueDate,
             };
-            var success = await _taskService.UpdateMilestoneAsync(milestone);
+            var success = await _taskService.UpdateMilestoneAsync(milestone, user.Id);
             if (success)
 
                 TempData["SuccessMessage"] = "Milestone updated successfully.";
             else
-                TempData["ErrorMessage"] = "Could not update milestone.";
+                TempData["ErrorMessage"] = "Milestone not found or you do not have access to it.";
         }
         catch (Exception ex)
         {
@@ -85,11 +85,11 @@ public class MilestonesController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
-        var success = await _taskService.DeleteMilestoneAsync(milestoneId);
+        var success = await _taskService.DeleteMilestoneAsync(milestoneId, user.Id);
         if (success)
             TempData["SuccessMessage"] = "Milestone deleted successfully.";
         else
-            TempData["ErrorMessage"] = "Could not delete milestone.";
+            TempData["ErrorMessage"] = "Milestone not found or you do not have access to it.";
         return RedirectToAction("Details", "Projects", new { id = projectId });
     }
 }
