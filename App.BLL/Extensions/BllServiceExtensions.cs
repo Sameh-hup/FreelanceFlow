@@ -28,6 +28,7 @@ public static class BllServiceExtensions
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<ITaskService, TaskService>();
+        services.AddScoped<IEmailService, EmailService>();
 
         // 4. Register FluentValidation Validators
         services.AddValidatorsFromAssembly(typeof(BllServiceExtensions).Assembly, includeInternalTypes: true);

@@ -90,7 +90,7 @@ public class TasksController : Controller
                 Priority = taskPriority,
                 DueDate = dueDate
             };
-            var success = await _taskService.UpdateTaskAsync(task, user.Id);
+            var success = await _taskService.UpdateTaskAsync(task);
             if (success)
                 TempData["SuccessMessage"] = "Task updated successfully.";
             else
@@ -108,7 +108,7 @@ public class TasksController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
-        var success = await _taskService.DeleteTaskAsync(taskId, user.Id);
+        var success = await _taskService.DeleteTaskAsync(taskId);
         if (success)
             TempData["SuccessMessage"] = "Task deleted successfully.";
         else

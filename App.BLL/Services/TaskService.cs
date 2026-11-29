@@ -130,7 +130,7 @@ public class TaskService : ITaskService
         return task.Status != TaskItemStatus.Completed && task.DueDate < _clock.CairoToday;
     }
 
-    public async Task<bool> UpdateTaskAsync(TaskItem updatedTask,string freelanceId)
+    public async Task<bool> UpdateTaskAsync(TaskItem updatedTask)
     {
         var task = await _taskRepository.GetByIdAsync(updatedTask.ID);
         if(task == null) return false;
@@ -144,7 +144,7 @@ public class TaskService : ITaskService
 
     }
 
-    public async Task<bool> DeleteTaskAsync(int TaskId , string freelanceId)
+    public async Task<bool> DeleteTaskAsync(int TaskId )
     {
         var task = await _taskRepository.GetByIdAsync(TaskId);
         if (task == null)return false;
@@ -152,7 +152,22 @@ public class TaskService : ITaskService
         return await _taskRepository.SaveChangesAsync() > 0;
     }
 
-    
+    public async Task<bool> UpdateMilestoneAsync(Milestone updatedMilestone)
+    {
+        var milestone = await _milestoneRepository.GetByIdAsync(updatedMilestone.ID);
+        if (milestone == null) return false;
+        milestone.Name = updatedMilestone.Name;
+        milestone.DueDate = updatedMilestone.DueDate;
+        _milestoneRepository.Update(milestone);
+        return await _milestoneRepository.SaveChangesAsync() > 0;
+    }
 
-    
+    public async Task<bool> DeleteMilestoneAsync(int milestoneId)
+    {
+        var milestone = await _milestoneRepository.GetByIdAsync(milestoneId);
+        if (milestone == null) return false;
+        _milestoneRepository.Delete(milestone);
+        return await _milestoneRepository.SaveChangesAsync() > 0;
+    }
+
 }

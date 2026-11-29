@@ -51,4 +51,45 @@ public class MilestonesController : Controller
 
         return RedirectToAction("Details", "Projects", new { id = model.ProjectID });
     }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult>Edit(int id , int projectId , string name ,DateOnly dueDate)
+    {
+        var user = await _userManager.GetUserAsync (User);
+        if(user == null) return Challenge();
+
+        try
+        {
+            var milestone = new Milestone
+            {
+                ID = id,
+                Name = name,
+                DueDate = dueDate,
+            };
+            var success = await _taskService.UpdateMilestoneAsync(milestone);
+            if (success)
+
+                TempData["SuccessMessage"] = "Milestone updated successfully.";
+            else
+                TempData["ErrorMessage"] = "Could not update milestone.";
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+        }
+        return RedirectToAction("Details", "Projects", new { id = projectId });
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int milestoneId, int projectId)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+        var success = await _taskService.DeleteMilestoneAsync(milestoneId);
+        if (success)
+            TempData["SuccessMessage"] = "Milestone deleted successfully.";
+        else
+            TempData["ErrorMessage"] = "Could not delete milestone.";
+        return RedirectToAction("Details", "Projects", new { id = projectId });
+    }
 }
