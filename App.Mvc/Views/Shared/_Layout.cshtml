@@ -49,7 +49,7 @@
     }
     else
     {
-        @if (ViewContext.RouteData.Values["action"]?.ToString() != "Landing" && (ViewData["Title"]?.ToString()?.StartsWith("FreelanceFlow - The Premier") != true))
+        @if (ViewContext.RouteData.Values["action"]?.ToString() != "Landing" && ViewData["IsLanding"] == null)
         {
             <!-- Floating Theme Toggle for Auth Pages -->
             <div class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">

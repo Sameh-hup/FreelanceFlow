@@ -4,35 +4,32 @@
 @inject UserManager<User> UserManager
 
 @{
-    ViewData["Title"] = "FreelanceFlow - The Premier Freelancer SaaS Platform";
+    ViewData["Title"] = "FreelanceFlow - Clients, projects and invoices in one place";
     ViewData["HideSidebar"] = true;
+    ViewData["IsLanding"] = true;
     var user = SignInManager.IsSignedIn(User) ? await UserManager.GetUserAsync(User) : null;
 }
 
-<!-- Landing Navbar -->
-<nav class="landing-nav py-3">
+<!-- Top Public Navbar -->
+<header class="landing-header">
     <div class="container d-flex align-items-center justify-content-between">
         <!-- Brand -->
-        <a asp-controller="Home" asp-action="Index" class="d-flex align-items-center gap-2 text-decoration-none">
-            <div class="sidebar-brand-logo" style="width: 36px; height: 36px;">
-                <i class="bi bi-stack fs-5"></i>
+        <a asp-controller="Home" asp-action="Landing" class="d-flex align-items-center gap-2 text-decoration-none">
+            <div class="sidebar-brand-logo" style="width: 32px; height: 32px; font-size: 1rem;">
+                <i class="bi bi-stack"></i>
             </div>
-            <div>
-                <span class="fs-5 fw-bold text-dark letter-spacing-tight">FreelanceFlow</span>
-            </div>
+            <span class="fs-5 fw-bold text-dark tracking-tight">FreelanceFlow</span>
         </a>
 
         <!-- Desktop Navigation Links -->
         <div class="d-none d-md-flex align-items-center gap-4">
             <a href="#features" class="text-sm fw-medium text-secondary-ff text-decoration-none">Features</a>
-            <a href="#how-it-works" class="text-sm fw-medium text-secondary-ff text-decoration-none">How It Works</a>
-            <a href="#demo" class="text-sm fw-medium text-secondary-ff text-decoration-none">Demo Accounts</a>
-            <a href="#portal" class="text-sm fw-medium text-secondary-ff text-decoration-none">Client Portal</a>
+            <a href="#how-it-works" class="text-sm fw-medium text-secondary-ff text-decoration-none">How it works</a>
+            <a href="#portal" class="text-sm fw-medium text-secondary-ff text-decoration-none">Client portal</a>
         </div>
 
         <!-- Right Action Buttons -->
         <div class="d-flex align-items-center gap-2">
-            <!-- Theme Toggle -->
             <button type="button" class="btn btn-sm btn-ghost-ff p-2 rounded-circle theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode" aria-label="Toggle theme">
                 <i class="bi bi-moon-stars-fill fs-5 theme-toggle-icon"></i>
             </button>
@@ -40,165 +37,141 @@
             @if (user != null)
             {
                 <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-primary-ff px-3">
-                    <i class="bi bi-speedometer2 me-1"></i> Go to Dashboard
+                    Dashboard <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             }
             else
             {
                 <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-secondary-ff px-3">
-                    Sign In
+                    Sign in
                 </a>
                 <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-primary-ff px-3 d-none d-sm-inline-flex">
-                    Get Started Free <i class="bi bi-arrow-right ms-1"></i>
+                    Create account <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             }
         </div>
     </div>
-</nav>
+</header>
 
 <!-- Hero Section -->
 <section class="landing-hero text-center">
     <div class="container">
         <div class="landing-badge mx-auto">
-            <i class="bi bi-stars"></i> Built for independent professionals
+            <i class="bi bi-stars"></i> For freelancers and their clients
         </div>
 
         <h1 class="landing-headline mx-auto" style="max-width: 900px;">
-            Run your freelance business <span class="grad">like a pro</span>
+            Clients, projects and invoices, <span class="grad">in one place</span>
         </h1>
 
         <p class="landing-subheadline">
-            Clients, projects, milestones, invoices and payments in one place.
-            Give every client a private portal to follow progress and pay on time.
+            FreelanceFlow helps you track every project milestone and payment, and gives each client a private portal to follow their work.
+        </p>
+        <p class="text-secondary-ff text-sm mx-auto mb-4" style="max-width: 560px;">
+            An AI assistant can draft a milestone and task plan for a project. You review it, and nothing is saved until you confirm.
         </p>
 
         <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 mb-4">
             @if (user != null)
             {
                 <a asp-controller="Home" asp-action="Index" class="btn btn-primary-ff cta-lg">
-                    Open your dashboard <i class="bi bi-arrow-right ms-2"></i>
+                    Go to Dashboard <i class="bi bi-arrow-right ms-2"></i>
                 </a>
             }
             else
             {
                 <a asp-controller="Account" asp-action="Register" class="btn btn-primary-ff cta-lg">
-                    Start for free <i class="bi bi-arrow-right ms-2"></i>
+                    Create account <i class="bi bi-arrow-right ms-2"></i>
                 </a>
-                <a href="#demo" class="btn btn-secondary-ff cta-lg">
-                    View demo accounts
+                <a asp-controller="Account" asp-action="Login" class="btn btn-secondary-ff cta-lg">
+                    Sign in
                 </a>
             }
         </div>
 
         <div class="showcase">
             <div class="col-s">
-                <div class="sc sc-1 sc-m"><b>Multi-currency</b><span>USD, EUR and EGP invoicing</span></div>
-                <div class="sc sc-6 sc-t"><span>Brand website</span><div class="sc-bar"><i style="width:72%"></i></div></div>
+                <div class="sc sc-1 sc-m"><b>3 currencies</b><span>Invoice in EGP, USD or EUR</span></div>
+                <div class="sc sc-6 sc-t"><span>Example project</span><div class="sc-bar"><i style="width:72%"></i></div></div>
             </div>
             <div class="col-s">
-                <div class="sc sc-2 sc-l"><b>Client portal</b><span>Read-only, secure, always up to date</span></div>
+                <div class="sc sc-2 sc-l"><b>Client portal</b><span>Read-only view of projects and invoices</span></div>
             </div>
             <div class="col-s">
-                <div class="sc sc-3 sc-t"><b>Invoices</b><span>Track paid, sent and overdue</span></div>
-                <div class="sc sc-5 sc-m"><b>Health alerts</b><span>Know which projects are at risk</span></div>
+                <div class="sc sc-3 sc-t"><b>Invoices</b><span>Unpaid, partial, paid, overdue</span></div>
+                <div class="sc sc-5 sc-m"><b>Health flags</b><span>See which projects are at risk</span></div>
             </div>
             <div class="col-s">
-                <div class="sc sc-4 sc-l"><b>Milestones</b><span>Track every deliverable to done</span></div>
+                <div class="sc sc-4 sc-l"><b>Milestones</b><span>Break work into deliverables</span></div>
             </div>
             <div class="col-s">
-                <div class="sc sc-6 sc-m"><b>Clients</b><span>One CRM for everyone you work with</span></div>
+                <div class="sc sc-6 sc-m"><b>AI plans</b><span>Suggested, then confirmed by you</span></div>
                 <div class="sc sc-1 sc-t"><b>Tasks</b><span>Priorities and due dates</span></div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Features Section -->
+<!-- Features Grid -->
 <section id="features" class="py-5" style="border-top: 1px solid var(--color-border); background-color: var(--color-surface);">
     <div class="container py-4">
         <div class="text-center mb-5">
-            <span class="text-xs fw-semibold text-uppercase text-primary letter-spacing-tight">Everything You Need</span>
-            <h2 class="fs-2 fw-bold text-dark mt-1">Built Specifically for Freelancers & Agencies</h2>
+            <span class="text-xs fw-semibold text-uppercase text-primary letter-spacing-tight">Features</span>
+            <h2 class="fs-2 fw-bold text-dark mt-1">What FreelanceFlow does</h2>
             <p class="text-secondary-ff text-sm mx-auto" style="max-width: 600px;">
-                Designed to eliminate administrative overhead so you can focus on shipping remarkable work.
+                The day-to-day work of running client projects, without spreadsheets and chat threads.
             </p>
         </div>
 
         <div class="row g-4">
             <!-- Feature 1 -->
-            <div class="col-12 col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-3" id="portal">
                 <div class="feature-box">
-                    <div class="feature-icon-wrapper" style="background-color: var(--color-primary-light); color: var(--color-primary);">
-                        <i class="bi bi-people"></i>
+                    <div class="feature-icon-wrapper" style="background-color: var(--color-info-bg); color: var(--color-info);">
+                        <i class="bi bi-person-badge"></i>
                     </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">Centralized Client CRM</h3>
+                    <h3 class="fs-5 fw-semibold text-dark mb-2">Client portal</h3>
                     <p class="text-secondary-ff text-sm mb-0">
-                        Keep every client profile, contact email, phone, custom notes, and billing history neatly organized in one secure place.
+                        Invite a client with a secure, single-use link that expires after 7 days. They sign in to see their projects, progress and invoices. It is read-only.
                     </p>
                 </div>
             </div>
 
             <!-- Feature 2 -->
-            <div class="col-12 col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-3">
                 <div class="feature-box">
                     <div class="feature-icon-wrapper" style="background-color: var(--color-success-bg); color: var(--color-success);">
                         <i class="bi bi-kanban"></i>
                     </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">Milestones & Task Breakdown</h3>
+                    <h3 class="fs-5 fw-semibold text-dark mb-2">Projects, milestones and tasks</h3>
                     <p class="text-secondary-ff text-sm mb-0">
-                        Decompose projects into deliverables and granular tasks with priorities and deadlines. Progress tracks automatically.
+                        Split each project into milestones and tasks with priorities and due dates. Progress and a health flag (Healthy, Attention, Critical) are calculated for you.
                     </p>
                 </div>
             </div>
 
             <!-- Feature 3 -->
-            <div class="col-12 col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-3">
                 <div class="feature-box">
-                    <div class="feature-icon-wrapper" style="background-color: var(--color-danger-bg); color: var(--color-danger);">
-                        <i class="bi bi-heart-pulse"></i>
+                    <div class="feature-icon-wrapper" style="background-color: var(--color-warning-bg); color: var(--color-warning);">
+                        <i class="bi bi-receipt"></i>
                     </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">Smart Project Health</h3>
+                    <h3 class="fs-5 fw-semibold text-dark mb-2">Invoices and payments</h3>
                     <p class="text-secondary-ff text-sm mb-0">
-                        Algorithmic status flags (<span class="text-success fw-medium">Healthy</span>, <span class="text-warning fw-medium">Attention</span>, <span class="text-danger fw-medium">Critical</span>) alert you immediately if overdue tasks or deadlines put delivery at risk.
+                        Create invoices in the project's currency (EGP, USD or EUR) and record full or partial payments. Each invoice shows its balance and status.
                     </p>
                 </div>
             </div>
 
             <!-- Feature 4 -->
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper" style="background-color: var(--color-warning-bg); color: var(--color-warning);">
-                        <i class="bi bi-receipt"></i>
-                    </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">Multi-Currency Invoicing</h3>
-                    <p class="text-secondary-ff text-sm mb-0">
-                        Create invoices locked to your project currency (USD, EUR, EGP). Track full and partial payments with concurrency-safe atomic transactions.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Feature 5 -->
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper" style="background-color: var(--color-info-bg); color: var(--color-info);">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">Dedicated Client Portal</h3>
-                    <p class="text-secondary-ff text-sm mb-0">
-                        Invite clients via secure cryptographic tokens. Clients log in to inspect progress and review invoices in a read-only environment.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Feature 6 -->
-            <div class="col-12 col-md-6 col-lg-4">
+            <div class="col-12 col-md-6 col-lg-3">
                 <div class="feature-box">
                     <div class="feature-icon-wrapper" style="background-color: var(--color-primary-light); color: var(--color-primary);">
-                        <i class="bi bi-moon-stars"></i>
+                        <i class="bi bi-stars"></i>
                     </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">Dark & Light Themes</h3>
+                    <h3 class="fs-5 fw-semibold text-dark mb-2">AI assistant</h3>
                     <p class="text-secondary-ff text-sm mb-0">
-                        Built for day and night. Seamlessly toggle between dark slate and clean light palettes with persistent local storage.
+                        Ask about your projects, tasks and invoices in chat. Ask it to plan a project and it proposes milestones and tasks on a card. Nothing is saved until you press Confirm.
                     </p>
                 </div>
             </div>
@@ -210,132 +183,36 @@
 <section id="how-it-works" class="py-5" style="background-color: var(--color-bg-main);">
     <div class="container py-4">
         <div class="text-center mb-5">
-            <span class="text-xs fw-semibold text-uppercase text-primary letter-spacing-tight">Simple Workflow</span>
-            <h2 class="fs-2 fw-bold text-dark mt-1">From First Lead to Paid Invoice in 3 Steps</h2>
+            <span class="text-xs fw-semibold text-uppercase text-primary letter-spacing-tight">How it works</span>
+            <h2 class="fs-2 fw-bold text-dark mt-1">From a new client to a paid invoice</h2>
         </div>
 
         <div class="row g-4">
             <div class="col-12 col-md-4">
                 <div class="step-card">
                     <div class="step-number">1</div>
-                    <h4 class="fs-5 fw-semibold text-dark mb-2">Add Clients & Projects</h4>
+                    <h4 class="fs-5 fw-semibold text-dark mb-2">Add a client and a project</h4>
                     <p class="text-secondary-ff text-sm mb-0">
-                        Register your client's details, define your project budget, currency, and deadline. Send them a private portal invite anytime.
+                        Save the client's details, then create a project with a budget, currency and deadline.
                     </p>
                 </div>
             </div>
             <div class="col-12 col-md-4">
                 <div class="step-card">
                     <div class="step-number">2</div>
-                    <h4 class="fs-5 fw-semibold text-dark mb-2">Ship Milestones & Tasks</h4>
+                    <h4 class="fs-5 fw-semibold text-dark mb-2">Plan the work</h4>
                     <p class="text-secondary-ff text-sm mb-0">
-                        Organize work by phases. Mark tasks as In Progress or Completed, while FreelanceFlow calculates health and completion percentages automatically.
+                        Add milestones and tasks yourself, or let the AI assistant suggest a plan that you confirm. Invite the client to follow along in their portal.
                     </p>
                 </div>
             </div>
             <div class="col-12 col-md-4">
                 <div class="step-card">
                     <div class="step-number">3</div>
-                    <h4 class="fs-5 fw-semibold text-dark mb-2">Invoice & Record Payments</h4>
+                    <h4 class="fs-5 fw-semibold text-dark mb-2">Invoice and record payments</h4>
                     <p class="text-secondary-ff text-sm mb-0">
-                        Generate professional invoices, track payment status (Unpaid, Partial, Paid, Overdue), and record installment payments securely.
+                        Issue an invoice for the project and record payments as they arrive. Status moves from Unpaid to Partially paid to Paid.
                     </p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Demo Accounts Showcase -->
-<section id="demo" class="py-5" style="border-top: 1px solid var(--color-border); background-color: var(--color-surface);">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <span class="text-xs fw-semibold text-uppercase text-primary letter-spacing-tight">Instant Testing</span>
-            <h2 class="fs-2 fw-bold text-dark mt-1">Try Pre-Loaded Demo Accounts</h2>
-            <p class="text-secondary-ff text-sm mx-auto" style="max-width: 600px;">
-                Experience the application right now using pre-seeded accounts for each workspace role.
-            </p>
-        </div>
-
-        <div class="row g-4 justify-content-center">
-            <!-- Freelancer Demo -->
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="demo-account-card">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="badge-ff badge-indigo">Freelancer Workspace</span>
-                        <i class="bi bi-briefcase text-primary fs-5"></i>
-                    </div>
-                    <h4 class="fs-5 fw-semibold text-dark mb-1">Sameh Mostafa</h4>
-                    <p class="text-xs text-secondary-ff mb-3">Full control over clients, projects, milestones, and billing.</p>
-                    
-                    <div class="p-2 rounded-2 mb-3 text-xs" style="background-color: var(--color-bg-subtle);">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted-ff">Email:</span>
-                            <code class="fw-semibold text-primary">freelancer@flow.com</code>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted-ff">Password:</span>
-                            <code class="fw-semibold text-dark">Flow@123</code>
-                        </div>
-                    </div>
-
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-primary-ff w-100">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In as Freelancer
-                    </a>
-                </div>
-            </div>
-
-            <!-- Client Demo -->
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="demo-account-card">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="badge-ff badge-success">Client Portal</span>
-                        <i class="bi bi-person-badge text-success fs-5"></i>
-                    </div>
-                    <h4 class="fs-5 fw-semibold text-dark mb-1">Acme Global Client</h4>
-                    <p class="text-xs text-secondary-ff mb-3">Read-only portal for project tracking and invoice viewing.</p>
-                    
-                    <div class="p-2 rounded-2 mb-3 text-xs" style="background-color: var(--color-bg-subtle);">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted-ff">Email:</span>
-                            <code class="fw-semibold text-success">client@flow.com</code>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted-ff">Password:</span>
-                            <code class="fw-semibold text-dark">Flow@123</code>
-                        </div>
-                    </div>
-
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-secondary-ff w-100">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In as Client
-                    </a>
-                </div>
-            </div>
-
-            <!-- Admin Demo -->
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="demo-account-card">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="badge-ff badge-warning">Admin Panel</span>
-                        <i class="bi bi-shield-lock text-warning fs-5"></i>
-                    </div>
-                    <h4 class="fs-5 fw-semibold text-dark mb-1">System Administrator</h4>
-                    <p class="text-xs text-secondary-ff mb-3">Manage all users, view system KPIs, and activate/deactivate accounts.</p>
-                    
-                    <div class="p-2 rounded-2 mb-3 text-xs" style="background-color: var(--color-bg-subtle);">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="text-muted-ff">Email:</span>
-                            <code class="fw-semibold text-warning">admin@flow.com</code>
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <span class="text-muted-ff">Password:</span>
-                            <code class="fw-semibold text-dark">Admin@123</code>
-                        </div>
-                    </div>
-
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-secondary-ff w-100">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In as Admin
-                    </a>
                 </div>
             </div>
         </div>
@@ -343,37 +220,48 @@
 </section>
 
 <!-- Call to Action Banner -->
-<section class="py-5" style="background-color: var(--color-bg-main);">
+<section class="py-5" style="background-color: var(--color-surface); border-top: 1px solid var(--color-border);">
     <div class="container py-4 text-center">
-        <div class="ff-card p-5 mx-auto text-center" style="max-width: 800px; background: linear-gradient(135deg, var(--color-surface), var(--color-bg-subtle));">
-            <h2 class="fs-3 fw-bold text-dark mb-3">Ready to Elevate Your Freelance Business?</h2>
+        <div class="ff-card p-4 p-md-5 mx-auto text-center" style="max-width: 800px; background: linear-gradient(135deg, var(--color-surface), var(--color-bg-subtle));">
+            <h2 class="fs-3 fw-bold text-dark mb-3">Ready to try it?</h2>
             <p class="text-secondary-ff text-sm mx-auto mb-4" style="max-width: 520px;">
-                Join FreelanceFlow today. Bring clarity to your projects, establish transparency with clients, and get paid with complete peace of mind.
+                Create an account to add your first client and project, or sign in if you already have one.
             </p>
-            <div class="d-flex align-items-center justify-content-center gap-3">
-                <a asp-controller="Account" asp-action="Register" class="btn btn-primary-ff px-4 py-2 fs-6">
-                    Create Your Account Now <i class="bi bi-arrow-right ms-1"></i>
-                </a>
+            <div class="d-flex flex-wrap align-items-center justify-content-center gap-3">
+                @if (user != null)
+                {
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary-ff px-4 py-2 fs-6">
+                        Open your dashboard <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary-ff px-4 py-2 fs-6">
+                        Create account <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-secondary-ff px-4 py-2 fs-6">
+                        Sign in
+                    </a>
+                }
             </div>
         </div>
     </div>
 </section>
 
-<!-- Landing Footer -->
-<footer class="py-4 border-top" style="background-color: var(--color-surface); border-color: var(--color-border) !important;">
-    <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 text-xs text-secondary-ff">
+<!-- Footer -->
+<footer class="landing-footer py-4" style="border-top: 1px solid var(--color-border); background-color: var(--color-surface);">
+    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-xs text-secondary-ff">
         <div class="d-flex align-items-center gap-2">
-            <div class="sidebar-brand-logo" style="width: 24px; height: 24px; font-size: 0.75rem;">
+            <div class="sidebar-brand-logo" style="width: 24px; height: 24px; font-size: 0.8rem;">
                 <i class="bi bi-stack"></i>
             </div>
             <span class="fw-bold text-dark">FreelanceFlow</span>
-            <span>&copy; @DateTime.UtcNow.Year — Professional Freelancer & Client SaaS.</span>
+            <span>&copy; @DateTime.UtcNow.Year. A graduation project.</span>
         </div>
         <div class="d-flex align-items-center gap-3">
             <a href="#features" class="text-secondary-ff text-decoration-none">Features</a>
-            <a href="#demo" class="text-secondary-ff text-decoration-none">Demo Accounts</a>
-            <a asp-controller="Account" asp-action="Login" class="text-secondary-ff text-decoration-none">Sign In</a>
-            <a asp-controller="Account" asp-action="Register" class="text-primary text-decoration-none fw-semibold">Register</a>
+            <a asp-controller="Account" asp-action="Login" class="text-secondary-ff text-decoration-none">Sign in</a>
+            <a asp-controller="Account" asp-action="Register" class="text-primary text-decoration-none fw-semibold">Create account</a>
         </div>
     </div>
 </footer>
