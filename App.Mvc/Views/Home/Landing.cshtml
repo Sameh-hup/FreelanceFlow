@@ -10,258 +10,356 @@
     var user = SignInManager.IsSignedIn(User) ? await UserManager.GetUserAsync(User) : null;
 }
 
-<!-- Top Public Navbar -->
-<header class="landing-header">
-    <div class="container d-flex align-items-center justify-content-between">
-        <!-- Brand -->
-        <a asp-controller="Home" asp-action="Landing" class="d-flex align-items-center gap-2 text-decoration-none">
-            <div class="sidebar-brand-logo" style="width: 32px; height: 32px; font-size: 1rem;">
-                <i class="bi bi-stack"></i>
-            </div>
-            <span class="fs-5 fw-bold text-dark tracking-tight">FreelanceFlow</span>
-        </a>
+@section Head {
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/landing-v3.css" asp-append-version="true" />
+}
 
-        <!-- Desktop Navigation Links -->
-        <div class="d-none d-md-flex align-items-center gap-4">
-            <a href="#features" class="text-sm fw-medium text-secondary-ff text-decoration-none">Features</a>
-            <a href="#how-it-works" class="text-sm fw-medium text-secondary-ff text-decoration-none">How it works</a>
-            <a href="#portal" class="text-sm fw-medium text-secondary-ff text-decoration-none">Client portal</a>
-        </div>
+<div class="lp">
 
-        <!-- Right Action Buttons -->
-        <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-sm btn-ghost-ff p-2 rounded-circle theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode" aria-label="Toggle theme">
-                <i class="bi bi-moon-stars-fill fs-5 theme-toggle-icon"></i>
-            </button>
-
-            @if (user != null)
-            {
-                <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-primary-ff px-3">
-                    Dashboard <i class="bi bi-arrow-right ms-1"></i>
-                </a>
-            }
-            else
-            {
-                <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-secondary-ff px-3">
-                    Sign in
-                </a>
-                <a asp-controller="Account" asp-action="Register" class="btn btn-sm btn-primary-ff px-3 d-none d-sm-inline-flex">
-                    Create account <i class="bi bi-arrow-right ms-1"></i>
-                </a>
-            }
-        </div>
+<header class="lp-nav">
+  <div class="lp-wrap lp-nav-in">
+    <a href="/" class="lp-brand" aria-label="FreelanceFlow"><img src="~/brand/freelanceflow-logo-for-light-bg.svg" alt="FreelanceFlow" height="32" class="ff-l" asp-append-version="true" /><img src="~/brand/freelanceflow-logo-for-dark-bg.svg" alt="" aria-hidden="true" height="32" class="ff-d" asp-append-version="true" /></a>
+    <nav class="lp-links" aria-label="Sections">
+      <a href="#assistant">AI assistant</a>
+      <a href="#projects">Projects</a>
+      <a href="#invoices">Invoices</a>
+      <a href="#portal">Client portal</a>
+    </nav>
+    <div class="lp-nav-act">
+      <button type="button" class="lp-icon-btn theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark / light mode" aria-label="Toggle theme"><i class="bi bi-moon-stars-fill theme-toggle-icon"></i></button>
+@if (user != null)
+{
+      <a href="@Url.Action("Index", "Home")" class="lp-btn lp-btn-solid">Open dashboard</a>
+}
+@if (user == null)
+{
+      <a href="@Url.Action("Login", "Account")" class="lp-link-sm">Sign in</a>
+      <a href="@Url.Action("Register", "Account")" class="lp-btn lp-btn-solid">Create account</a>
+}
     </div>
+  </div>
 </header>
 
-<!-- Hero Section -->
-<section class="landing-hero text-center">
-    <div class="container">
-        <div class="landing-badge mx-auto">
-            <i class="bi bi-stars"></i> For freelancers and their clients
-        </div>
-
-        <h1 class="landing-headline mx-auto" style="max-width: 900px;">
-            Clients, projects and invoices, <span class="grad">in one place</span>
-        </h1>
-
-        <p class="landing-subheadline">
-            FreelanceFlow helps you track every project milestone and payment, and gives each client a private portal to follow their work.
-        </p>
-        <p class="text-secondary-ff text-sm mx-auto mb-4" style="max-width: 560px;">
-            An AI assistant can draft a milestone and task plan for a project. You review it, and nothing is saved until you confirm.
-        </p>
-
-        <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 mb-4">
-            @if (user != null)
-            {
-                <a asp-controller="Home" asp-action="Index" class="btn btn-primary-ff cta-lg">
-                    Go to Dashboard <i class="bi bi-arrow-right ms-2"></i>
-                </a>
-            }
-            else
-            {
-                <a asp-controller="Account" asp-action="Register" class="btn btn-primary-ff cta-lg">
-                    Create account <i class="bi bi-arrow-right ms-2"></i>
-                </a>
-                <a asp-controller="Account" asp-action="Login" class="btn btn-secondary-ff cta-lg">
-                    Sign in
-                </a>
-            }
-        </div>
-
-        <div class="showcase">
-            <div class="col-s">
-                <div class="sc sc-1 sc-m"><b>3 currencies</b><span>Invoice in EGP, USD or EUR</span></div>
-                <div class="sc sc-6 sc-t"><span>Example project</span><div class="sc-bar"><i style="width:72%"></i></div></div>
-            </div>
-            <div class="col-s">
-                <div class="sc sc-2 sc-l"><b>Client portal</b><span>Read-only view of projects and invoices</span></div>
-            </div>
-            <div class="col-s">
-                <div class="sc sc-3 sc-t"><b>Invoices</b><span>Unpaid, partial, paid, overdue</span></div>
-                <div class="sc sc-5 sc-m"><b>Health flags</b><span>See which projects are at risk</span></div>
-            </div>
-            <div class="col-s">
-                <div class="sc sc-4 sc-l"><b>Milestones</b><span>Break work into deliverables</span></div>
-            </div>
-            <div class="col-s">
-                <div class="sc sc-6 sc-m"><b>AI plans</b><span>Suggested, then confirmed by you</span></div>
-                <div class="sc sc-1 sc-t"><b>Tasks</b><span>Priorities and due dates</span></div>
-            </div>
-        </div>
+<!-- HERO -->
+<section class="lp-hero"><i class="lp-glow g-v1" aria-hidden="true"></i><i class="lp-glow g-p1" aria-hidden="true"></i>
+  <div class="lp-wrap lp-hero-grid">
+    <div class="lp-hero-copy">
+      <p class="lp-kicker">Project and invoice tracking for freelancers</p>
+      <h1>Know which projects are slipping and which invoices are unpaid.</h1>
+      <p class="lp-lede">FreelanceFlow is a workspace for freelancers with several clients. Keep each client's projects, milestones, tasks and invoices in one place, see which project is slipping and which invoice is unpaid, and give every client a private, read-only page to follow their work.</p>
+      <p class="lp-lede lp-lede2"><b>The built-in AI assistant</b> builds you a full project plan with phases and tasks, tells you what is overdue, and summarizes your work, all from your own projects, tasks and invoices.</p>
+      <div class="lp-cta">
+@if (user != null)
+{
+        <a href="@Url.Action("Index", "Home")" class="lp-btn lp-btn-solid lp-btn-lg">Open your dashboard</a>
+}
+@if (user == null)
+{
+        <a href="@Url.Action("Register", "Account")" class="lp-btn lp-btn-solid lp-btn-lg">Create account</a>
+        <a href="@Url.Action("Login", "Account")" class="lp-btn lp-btn-line lp-btn-lg">Sign in</a>
+}
+      </div>
+      <p class="lp-fine">Invoices in EGP, USD or EUR.</p>
     </div>
+
+    <div class="lp-hero-shot" aria-hidden="true">
+      <div class="lp-app lp-win">
+        <div class="lp-bar"><span class="lp-url">freelanceflow.runasp.net</span></div>
+        <div class="lp-app-body">
+          <aside class="lp-side">
+            <div class="lp-side-brand"><img src="~/brand/freelanceflow-mark-for-light-bg.svg" alt="FreelanceFlow" height="22" class="ff-l" asp-append-version="true" /><img src="~/brand/freelanceflow-mark-for-dark-bg.svg" alt="" aria-hidden="true" height="22" class="ff-d" asp-append-version="true" /><b>FreelanceFlow</b></div>
+            <div class="lp-side-item on"><i class="bi bi-speedometer2"></i>Dashboard</div>
+            <div class="lp-side-item"><i class="bi bi-people"></i>Clients</div>
+            <div class="lp-side-item"><i class="bi bi-kanban"></i>Projects</div>
+            <div class="lp-side-item"><i class="bi bi-receipt"></i>Invoices</div>
+            <div class="lp-side-item"><i class="bi bi-stars"></i>AI Assistant</div>
+          </aside>
+          <div class="lp-main">
+            <div class="lp-h">Dashboard</div>
+            <div class="lp-stats">
+              <div class="lp-stat"><span>Active clients</span><b>6</b></div>
+              <div class="lp-stat"><span>Active projects</span><b>4</b></div>
+              <div class="lp-stat"><span>Outstanding</span><b>USD 3,450</b></div>
+              <div class="lp-stat warn"><span>Overdue tasks</span><b>2</b></div>
+            </div>
+            <div class="lp-panel">
+              <div class="lp-panel-h">Projects</div>
+              <div class="lp-row"><div class="lp-cell-main"><b>Brand website</b><small>Northwind Studio</small></div><div class="lp-prog"><i style="width:72%"></i></div><span class="lp-n">72%</span><span class="badge-ff badge-success badge-sm"><i class="bi bi-check-circle me-1"></i>Healthy</span></div>
+              <div class="lp-row"><div class="lp-cell-main"><b>Mobile app MVP</b><small>Kite Coffee</small></div><div class="lp-prog"><i style="width:38%"></i></div><span class="lp-n">38%</span><span class="badge-ff badge-warning badge-sm"><i class="bi bi-exclamation-circle me-1"></i>Attention</span></div>
+              <div class="lp-row"><div class="lp-cell-main"><b>Booking portal</b><small>Delta Clinic</small></div><div class="lp-prog"><i style="width:15%"></i></div><span class="lp-n">15%</span><span class="badge-ff badge-danger badge-sm"><i class="bi bi-exclamation-triangle-fill me-1"></i>Critical</span></div>
+              <div class="lp-row"><div class="lp-cell-main"><b>Logo refresh</b><small>Kite Coffee</small></div><div class="lp-prog"><i style="width:100%"></i></div><span class="lp-n">100%</span><span class="badge-ff badge-success badge-sm"><i class="bi bi-check-circle me-1"></i>Healthy</span></div>
+            </div>
+            <div class="lp-panel">
+              <div class="lp-panel-h">Recent invoices</div>
+              <div class="lp-row lp-row3"><b>INV-0007</b><small>Northwind Studio</small><span class="lp-n">USD 1,800</span><span class="badge-ff badge-success badge-sm">Paid</span></div>
+              <div class="lp-row lp-row3"><b>INV-0008</b><small>Kite Coffee</small><span class="lp-n">EGP 24,000</span><span class="badge-ff badge-info badge-sm">Partial</span></div>
+              <div class="lp-row lp-row3"><b>INV-0009</b><small>Delta Clinic</small><span class="lp-n">USD 950</span><span class="badge-ff badge-danger badge-sm">Overdue</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="lp-hero-chat lp-app" aria-hidden="true">
+        <div class="lp-chat-mini"><b><i class="bi bi-stars"></i> AI Assistant</b>
+          <div class="lp-msg me">Which tasks are overdue?</div>
+          <div class="lp-msg ai">2 overdue tasks: Menu screen (Mobile app MVP) and Page list (Booking portal).</div>
+        </div>
+      </div>
+      <p class="lp-cap">Sample data. The dashboard and assistant as they look once you have a few projects.</p>
+    </div>
+  </div>
 </section>
 
-<!-- Features Grid -->
-<section id="features" class="py-5" style="border-top: 1px solid var(--color-border); background-color: var(--color-surface);">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <span class="text-xs fw-semibold text-uppercase text-primary letter-spacing-tight">Features</span>
-            <h2 class="fs-2 fw-bold text-dark mt-1">What FreelanceFlow does</h2>
-            <p class="text-secondary-ff text-sm mx-auto" style="max-width: 600px;">
-                The day-to-day work of running client projects, without spreadsheets and chat threads.
-            </p>
+<!-- 01 AI -->
+<section class="lp-sec lp-sec-tint lp-sec-ai"><i class="lp-glow g-v2" aria-hidden="true"></i><i class="lp-glow g-b2" aria-hidden="true"></i><span id="assistant" class="lp-anchor"></span>
+  <div class="lp-wrap">
+    <p class="lp-idx"><span>01</span> AI assistant</p>
+    <div class="lp-grid-ai">
+      <div class="lp-sec-copy">
+        <h2>An assistant that knows your work.</h2>
+        <p>It reads your own projects, tasks and invoices, so the answers are about your clients and your deadlines.</p>
+        <ol class="lp-notes">
+          <li><b>Builds the plan.</b> Name a project and it lays out the phases, with the tasks under each one, a priority and a due date.</li>
+          <li><b>Flags what is overdue.</b> Ask what is late and get the tasks, with the project each one belongs to.</li>
+          <li><b>Summarizes your work.</b> Get a quick summary of your projects and invoices, with status, balances and due dates.</li>
+        </ol>
+      </div>
+      <figure class="lp-fig" aria-hidden="true">
+        <div class="lp-app lp-win lp-win-lg">
+          <div class="lp-bar"><span class="lp-url">freelanceflow.runasp.net/Ai</span></div>
+          <div class="lp-chat-head"><div><b><i class="bi bi-stars"></i> AI Assistant</b><small>Ask about your projects, tasks and invoices</small></div><span class="lp-clear"><i class="bi bi-trash3"></i> Clear</span></div>
+          <div class="lp-chat-body">
+            <div class="lp-msg me">Which of my tasks are overdue?</div>
+            <div class="lp-msg ai">
+              <p>You have 2 overdue tasks:</p>
+              <div class="lp-od"><b>Menu screen</b><small>Mobile app MVP · was due Nov 24</small><span class="badge-ff badge-danger badge-sm">High</span></div>
+              <div class="lp-od"><b>Page list</b><small>Booking portal · was due Nov 27</small><span class="badge-ff badge-warning badge-sm">Medium</span></div>
+            </div>
+            <div class="lp-msg me">Summarize my invoices.</div>
+            <div class="lp-msg ai">
+              <p>You have 3 invoices: INV-0007 is paid, INV-0008 is partially paid with EGP 14,000 left, and INV-0009 (USD 950) is overdue.</p>
+            </div>
+            <div class="lp-msg me">Plan the Bakery shop project.</div>
+            <div class="lp-msg ai lp-msg-plan">
+              <p>Here is a three-week plan for the Bakery shop project.</p>
+              <div class="lp-plan">
+                <div class="lp-plan-h"><b>Plan for Bakery shop</b><small>3 milestones · 6 tasks</small></div>
+                <div class="lp-plan-m"><b><i class="bi bi-flag-fill"></i> Design</b><small>Due Dec 08</small>
+                  <div class="lp-pt"><span>Wireframes</span><span class="badge-ff badge-danger badge-sm">High</span><small>Dec 04</small></div><div class="lp-pt"><span>Product page layout</span><span class="badge-ff badge-warning badge-sm">Medium</span><small>Dec 08</small></div></div>
+                <div class="lp-plan-m"><b><i class="bi bi-flag-fill"></i> Build</b><small>Due Dec 19</small>
+                  <div class="lp-pt"><span>Cart and checkout</span><span class="badge-ff badge-danger badge-sm">High</span><small>Dec 15</small></div><div class="lp-pt"><span>Admin screen</span><span class="badge-ff badge-warning badge-sm">Medium</span><small>Dec 19</small></div></div>
+                <div class="lp-plan-m"><b><i class="bi bi-flag-fill"></i> Launch</b><small>Due Dec 24</small>
+                  <div class="lp-pt"><span>Testing</span><span class="badge-ff badge-danger badge-sm">High</span><small>Dec 22</small></div><div class="lp-pt"><span>Handover</span><span class="badge-ff badge-neutral badge-sm">Low</span><small>Dec 24</small></div></div>
+                <div class="lp-plan-act"><span class="lp-btn lp-btn-solid lp-btn-xs"><i class="bi bi-check-lg"></i> Confirm</span><span class="lp-btn lp-btn-line lp-btn-xs"><i class="bi bi-x-lg"></i> Cancel</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="lp-chat-in"><span>Ask me about your projects, tasks, or invoices...</span><i class="bi bi-send-fill"></i></div>
         </div>
-
-        <div class="row g-4">
-            <!-- Feature 1 -->
-            <div class="col-12 col-md-6 col-lg-3" id="portal">
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper" style="background-color: var(--color-info-bg); color: var(--color-info);">
-                        <i class="bi bi-person-badge"></i>
-                    </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">Client portal</h3>
-                    <p class="text-secondary-ff text-sm mb-0">
-                        Invite a client with a secure, single-use link that expires after 7 days. They sign in to see their projects, progress and invoices. It is read-only.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Feature 2 -->
-            <div class="col-12 col-md-6 col-lg-3">
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper" style="background-color: var(--color-success-bg); color: var(--color-success);">
-                        <i class="bi bi-kanban"></i>
-                    </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">Projects, milestones and tasks</h3>
-                    <p class="text-secondary-ff text-sm mb-0">
-                        Split each project into milestones and tasks with priorities and due dates. Progress and a health flag (Healthy, Attention, Critical) are calculated for you.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Feature 3 -->
-            <div class="col-12 col-md-6 col-lg-3">
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper" style="background-color: var(--color-warning-bg); color: var(--color-warning);">
-                        <i class="bi bi-receipt"></i>
-                    </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">Invoices and payments</h3>
-                    <p class="text-secondary-ff text-sm mb-0">
-                        Create invoices in the project's currency (EGP, USD or EUR) and record full or partial payments. Each invoice shows its balance and status.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Feature 4 -->
-            <div class="col-12 col-md-6 col-lg-3">
-                <div class="feature-box">
-                    <div class="feature-icon-wrapper" style="background-color: var(--color-primary-light); color: var(--color-primary);">
-                        <i class="bi bi-stars"></i>
-                    </div>
-                    <h3 class="fs-5 fw-semibold text-dark mb-2">AI assistant</h3>
-                    <p class="text-secondary-ff text-sm mb-0">
-                        Ask about your projects, tasks and invoices in chat. Ask it to plan a project and it proposes milestones and tasks on a card. Nothing is saved until you press Confirm.
-                    </p>
-                </div>
-            </div>
-        </div>
+        <figcaption class="lp-cap">Sample conversation.</figcaption>
+      </figure>
     </div>
+  </div>
 </section>
 
-<!-- How It Works Section -->
-<section id="how-it-works" class="py-5" style="background-color: var(--color-bg-main);">
-    <div class="container py-4">
-        <div class="text-center mb-5">
-            <span class="text-xs fw-semibold text-uppercase text-primary letter-spacing-tight">How it works</span>
-            <h2 class="fs-2 fw-bold text-dark mt-1">From a new client to a paid invoice</h2>
+<!-- 02 PROJECTS -->
+<section class="lp-sec"><i class="lp-glow g-b6" aria-hidden="true"></i><span id="projects" class="lp-anchor"></span>
+  <div class="lp-wrap">
+    <p class="lp-idx"><span>02</span> Projects</p>
+    <div class="lp-grid-a">
+      <div class="lp-sec-copy">
+        <h2>A project page that tells you what is late.</h2>
+        <p>Break a project into milestones, and milestones into tasks with a priority and a due date. FreelanceFlow does the bookkeeping.</p>
+        <ol class="lp-notes">
+          <li><b>Health flag.</b> Healthy, Attention or Critical, calculated from overdue tasks, unfinished work and the deadline. You do not set it by hand.</li>
+          <li><b>Progress.</b> Worked out from completed tasks, so the percentage is never a guess.</li>
+          <li><b>Dates that make sense.</b> A milestone must fall inside its project, and a task inside its milestone. The form rejects anything else.</li>
+        </ol>
+      </div>
+      <figure class="lp-fig" aria-hidden="true">
+        <div class="lp-app lp-win">
+          <div class="lp-bar"><span class="lp-url">freelanceflow.runasp.net/Projects</span></div>
+          <div class="lp-main lp-pad">
+            <div class="lp-title"><b>Mobile app MVP</b><span class="badge-ff badge-warning badge-sm"><i class="bi bi-exclamation-circle me-1"></i>Attention</span><span class="badge-ff badge-indigo badge-sm">In progress</span></div>
+            <small class="lp-sub">Client: Kite Coffee</small>
+            <div class="lp-stats lp-stats-3">
+              <div class="lp-stat"><span>Budget</span><b>USD 6,200</b></div>
+              <div class="lp-stat"><span>Timeline</span><b>Oct 05 - Jan 20</b></div>
+              <div class="lp-stat"><span>Progress</span><div class="lp-prog lp-prog-l"><i style="width:38%"></i></div></div>
+            </div>
+            <div class="lp-panel">
+              <div class="lp-panel-h"><i class="bi bi-flag-fill"></i> Design <span class="badge-ff badge-success badge-sm">Completed</span><small>Due Nov 10</small></div>
+              <div class="lp-task done"><i class="bi bi-check-circle-fill"></i>Wireframes<small>High</small></div>
+              <div class="lp-task done"><i class="bi bi-check-circle-fill"></i>UI kit<small>Medium</small></div>
+            </div>
+            <div class="lp-panel">
+              <div class="lp-panel-h"><i class="bi bi-flag-fill"></i> Build <span class="badge-ff badge-indigo badge-sm">In progress</span><small>Due Dec 22</small></div>
+              <div class="lp-task done"><i class="bi bi-check-circle-fill"></i>Authentication<small>High</small></div>
+              <div class="lp-task late"><i class="bi bi-circle"></i>Menu screen<small>Due Nov 24 · overdue</small></div>
+              <div class="lp-task"><i class="bi bi-circle-half"></i>Order flow<small>Due Dec 05</small></div>
+              <div class="lp-task"><i class="bi bi-circle"></i>Push notifications<small>Due Dec 15</small></div>
+            </div>
+          </div>
         </div>
-
-        <div class="row g-4">
-            <div class="col-12 col-md-4">
-                <div class="step-card">
-                    <div class="step-number">1</div>
-                    <h4 class="fs-5 fw-semibold text-dark mb-2">Add a client and a project</h4>
-                    <p class="text-secondary-ff text-sm mb-0">
-                        Save the client's details, then create a project with a budget, currency and deadline.
-                    </p>
-                </div>
-            </div>
-            <div class="col-12 col-md-4">
-                <div class="step-card">
-                    <div class="step-number">2</div>
-                    <h4 class="fs-5 fw-semibold text-dark mb-2">Plan the work</h4>
-                    <p class="text-secondary-ff text-sm mb-0">
-                        Add milestones and tasks yourself, or let the AI assistant suggest a plan that you confirm. Invite the client to follow along in their portal.
-                    </p>
-                </div>
-            </div>
-            <div class="col-12 col-md-4">
-                <div class="step-card">
-                    <div class="step-number">3</div>
-                    <h4 class="fs-5 fw-semibold text-dark mb-2">Invoice and record payments</h4>
-                    <p class="text-secondary-ff text-sm mb-0">
-                        Issue an invoice for the project and record payments as they arrive. Status moves from Unpaid to Partially paid to Paid.
-                    </p>
-                </div>
-            </div>
-        </div>
+        <figcaption class="lp-cap">Sample data.</figcaption>
+      </figure>
     </div>
+  </div>
 </section>
 
-<!-- Call to Action Banner -->
-<section class="py-5" style="background-color: var(--color-surface); border-top: 1px solid var(--color-border);">
-    <div class="container py-4 text-center">
-        <div class="ff-card p-4 p-md-5 mx-auto text-center" style="max-width: 800px; background: linear-gradient(135deg, var(--color-surface), var(--color-bg-subtle));">
-            <h2 class="fs-3 fw-bold text-dark mb-3">Ready to try it?</h2>
-            <p class="text-secondary-ff text-sm mx-auto mb-4" style="max-width: 520px;">
-                Create an account to add your first client and project, or sign in if you already have one.
-            </p>
-            <div class="d-flex flex-wrap align-items-center justify-content-center gap-3">
-                @if (user != null)
-                {
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary-ff px-4 py-2 fs-6">
-                        Open your dashboard <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
-                }
-                else
-                {
-                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary-ff px-4 py-2 fs-6">
-                        Create account <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-secondary-ff px-4 py-2 fs-6">
-                        Sign in
-                    </a>
-                }
+<!-- 02 INVOICES -->
+<section class="lp-sec lp-sec-tint"><i class="lp-glow g-p3" aria-hidden="true"></i><span id="invoices" class="lp-anchor"></span>
+  <div class="lp-wrap">
+    <p class="lp-idx"><span>03</span> Invoices</p>
+    <div class="lp-grid-b">
+      <figure class="lp-fig" aria-hidden="true">
+        <div class="lp-app lp-win">
+          <div class="lp-bar"><span class="lp-url">freelanceflow.runasp.net/Invoices</span></div>
+          <div class="lp-main lp-pad">
+            <div class="lp-title"><b>INV-0008</b><span class="badge-ff badge-info badge-sm">Partially paid</span></div>
+            <small class="lp-sub">Kite Coffee · Mobile app MVP · due Dec 01</small>
+            <div class="lp-ledger">
+              <div><span>Invoice total</span><b>EGP 24,000.00</b></div>
+              <div><span>Paid so far</span><b>EGP 10,000.00</b></div>
+              <div class="due"><span>Balance</span><b>EGP 14,000.00</b></div>
             </div>
+            <div class="lp-panel">
+              <div class="lp-panel-h">Payments</div>
+              <div class="lp-row lp-row3"><b>Nov 12</b><small>First instalment</small><span class="lp-n">EGP 6,000.00</span></div>
+              <div class="lp-row lp-row3"><b>Nov 26</b><small>Second instalment</small><span class="lp-n">EGP 4,000.00</span></div>
+            </div>
+          </div>
         </div>
+        <figcaption class="lp-cap">Sample data.</figcaption>
+      </figure>
+      <div class="lp-sec-copy">
+        <h2>Invoices that know what is still owed.</h2>
+        <p>Create an invoice from a project and it takes the project's currency: EGP, USD or EUR. Record a payment when the money arrives, in full or in parts.</p>
+        <dl class="lp-defs">
+          <div><dt>Unpaid</dt><dd>Nothing recorded yet.</dd></div>
+          <div><dt>Partially paid</dt><dd>Some payments in, balance still shown.</dd></div>
+          <div><dt>Paid</dt><dd>Balance is zero.</dd></div>
+          <div><dt>Overdue</dt><dd>Past the due date with a balance left.</dd></div>
+        </dl>
+      </div>
     </div>
+  </div>
 </section>
 
-<!-- Footer -->
-<footer class="landing-footer py-4" style="border-top: 1px solid var(--color-border); background-color: var(--color-surface);">
-    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-xs text-secondary-ff">
-        <div class="d-flex align-items-center gap-2">
-            <div class="sidebar-brand-logo" style="width: 24px; height: 24px; font-size: 0.8rem;">
-                <i class="bi bi-stack"></i>
+<!-- 03 PORTAL -->
+<section class="lp-band"><i class="lp-glow g-v4" aria-hidden="true"></i><span id="portal" class="lp-anchor"></span>
+  <div class="lp-wrap">
+    <p class="lp-idx"><span>04</span> Client portal</p>
+    <div class="lp-grid-c">
+      <div class="lp-sec-copy">
+        <h2>Clients stop asking for updates, because they can see them.</h2>
+        <p>Invite a client from their record. They get a single-use link that expires after 7 days, set a password, and land in a portal that shows only their own projects and invoices.</p>
+        <p>The portal is read-only. A client can follow progress and check what they owe, but cannot change anything.</p>
+        <ul class="lp-ticks">
+          <li><i class="bi bi-check2"></i>Projects with progress and milestones</li>
+          <li><i class="bi bi-check2"></i>Invoices with status and balance</li>
+          <li><i class="bi bi-check2"></i>Nothing to edit, nothing to break</li>
+        </ul>
+      </div>
+      <figure class="lp-fig" aria-hidden="true">
+        <div class="lp-app lp-win">
+          <div class="lp-bar"><span class="lp-url">freelanceflow.runasp.net/Portal</span></div>
+          <div class="lp-app-body">
+            <aside class="lp-side lp-side-s">
+              <div class="lp-side-brand"><img src="~/brand/freelanceflow-mark-for-light-bg.svg" alt="FreelanceFlow" height="22" class="ff-l" asp-append-version="true" /><img src="~/brand/freelanceflow-mark-for-dark-bg.svg" alt="" aria-hidden="true" height="22" class="ff-d" asp-append-version="true" /><b>Client portal</b></div>
+              <div class="lp-side-item on"><i class="bi bi-grid-1x2"></i>Overview</div>
+              <div class="lp-side-item"><i class="bi bi-kanban"></i>My Projects</div>
+              <div class="lp-side-item"><i class="bi bi-receipt"></i>My Invoices</div>
+            </aside>
+            <div class="lp-main">
+              <div class="lp-h">Overview</div>
+              <div class="lp-panel">
+                <div class="lp-panel-h">Your projects</div>
+                <div class="lp-row"><div class="lp-cell-main"><b>Mobile app MVP</b><small>Next milestone: Build, due Dec 22</small></div><div class="lp-prog"><i style="width:38%"></i></div><span class="lp-n">38%</span></div>
+                <div class="lp-row"><div class="lp-cell-main"><b>Logo refresh</b><small>Completed</small></div><div class="lp-prog"><i style="width:100%"></i></div><span class="lp-n">100%</span></div>
+              </div>
+              <div class="lp-panel">
+                <div class="lp-panel-h">Your invoices</div>
+                <div class="lp-row lp-row3"><b>INV-0008</b><small>Balance EGP 14,000</small><span class="badge-ff badge-info badge-sm">Partial</span></div>
+                <div class="lp-row lp-row3"><b>INV-0005</b><small>Balance 0</small><span class="badge-ff badge-success badge-sm">Paid</span></div>
+              </div>
             </div>
-            <span class="fw-bold text-dark">FreelanceFlow</span>
-            <span>&copy; @DateTime.UtcNow.Year. A graduation project.</span>
+          </div>
         </div>
-        <div class="d-flex align-items-center gap-3">
-            <a href="#features" class="text-secondary-ff text-decoration-none">Features</a>
-            <a asp-controller="Account" asp-action="Login" class="text-secondary-ff text-decoration-none">Sign in</a>
-            <a asp-controller="Account" asp-action="Register" class="text-primary text-decoration-none fw-semibold">Create account</a>
-        </div>
+        <figcaption class="lp-cap">Sample data. What a client sees.</figcaption>
+      </figure>
     </div>
+  </div>
+</section>
+
+<!-- CLOSE -->
+<section class="lp-close"><i class="lp-glow g-v5" aria-hidden="true"></i><i class="lp-glow g-p5" aria-hidden="true"></i>
+  <div class="lp-wrap lp-close-in">
+    <h2>Add your first client and project in a couple of minutes.</h2>
+    <div class="lp-cta">
+@if (user != null)
+{
+      <a href="@Url.Action("Index", "Home")" class="lp-btn lp-btn-solid lp-btn-lg">Open your dashboard</a>
+}
+@if (user == null)
+{
+      <a href="@Url.Action("Register", "Account")" class="lp-btn lp-btn-solid lp-btn-lg">Create account</a>
+      <a href="@Url.Action("Login", "Account")" class="lp-btn lp-btn-line lp-btn-lg">Sign in</a>
+}
+    </div>
+  </div>
+</section>
+
+<footer class="lp-foot">
+  <div class="lp-wrap lp-foot-in">
+    <span class="lp-brand">
+      <img src="~/brand/freelanceflow-logo-for-light-bg.svg" alt="FreelanceFlow" height="26" class="ff-l" asp-append-version="true" />
+      <img src="~/brand/freelanceflow-logo-for-dark-bg.svg" alt="" aria-hidden="true" height="26" class="ff-d" asp-append-version="true" />
+    </span>
+    <nav class="lp-foot-links" aria-label="Footer links">
+      <a href="#assistant">AI assistant</a>
+      <a href="#projects">Projects</a>
+      <a href="#invoices">Invoices</a>
+      <a href="#portal">Client portal</a>
+      @if (user == null)
+      {
+        <a href="@Url.Action("Login", "Account")">Sign in</a>
+        <a href="@Url.Action("Register", "Account")" style="color:var(--lp-accent);font-weight:600;">Create account</a>
+      }
+      else
+      {
+        <a href="@Url.Action("Index", "Home")" style="color:var(--lp-accent);font-weight:600;">Go to dashboard</a>
+      }
+    </nav>
+    <span style="font-size:.8rem;color:var(--lp-mute)">&copy; @DateTime.UtcNow.Year FreelanceFlow &mdash; Graduation project.</span>
+  </div>
 </footer>
+
+</div>
+
+@section Scripts {
+    <script>
+(function () {
+  var root = document.querySelector('.lp');
+  if (!root || !('IntersectionObserver' in window)) return;
+  var groups = ['.lp-hero-copy>*', '.lp-hero-shot', '.lp-sec-copy>*', '.lp-fig', '.lp-notes li', '.lp-ticks li', '.lp-close-in>*'];
+  var els = [];
+  groups.forEach(function (g) {
+    root.querySelectorAll(g).forEach(function (el, i) {
+      if (el.classList.contains('rv')) return;
+      el.classList.add('rv');
+      el.style.setProperty('--rv-d', Math.min(i, 5) * 90 + 'ms');
+      els.push(el);
+    });
+  });
+  root.classList.add('lp-js');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  els.forEach(function (el) { io.observe(el); });
+  setTimeout(function () { els.forEach(function (el) { if (!el.classList.contains('in') && el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); }); }, 2500);
+})();
+    </script>
+}

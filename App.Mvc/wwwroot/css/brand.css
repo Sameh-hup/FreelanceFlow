@@ -1,0 +1,6 @@
+/* FreelanceFlow brand: logo variants follow the active theme. */
+.ff-d{display:none !important}
+[data-theme="dark"] .ff-l,[data-bs-theme="dark"] .ff-l{display:none !important}
+[data-theme="dark"] .ff-d,[data-bs-theme="dark"] .ff-d{display:inline-block !important}
+.ff-l,.ff-d{width:auto;max-width:100%}
+.ff-brand-link{display:inline-flex;align-items:center;line-height:1}

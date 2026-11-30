@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="FreelanceFlow">
+<rect width="64" height="64" rx="16" fill="#15141A"/>
+<path d="M23 48V19.5A5.5 5.5 0 0 1 28.5 14H41a8 8 0 0 1 8 8" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23 32H35" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+<circle cx="46" cy="42" r="5.5" fill="#8B73FF"/>
+</svg>
