@@ -1,13 +1,13 @@
 /* FreelanceFlow landing v3. Scoped to .lp so the app theme is untouched. */
 .lp{
   --lp-bg:#F6F4EE; --lp-tint:#EFECE3; --lp-ink:#15141A; --lp-mute:#625F58; --lp-rule:#D8D3C6;
-  --lp-accent:#5B3DF5; --lp-on-accent:#fff; --lp-band:#16151C; --lp-band-ink:#EDEBE6; --lp-band-mute:#A19EA9;
+  --lp-accent:#4F46E5; --lp-on-accent:#fff; --lp-band:#16151C; --lp-band-ink:#EDEBE6; --lp-band-mute:#A19EA9;
   --lp-serif:'Fraunces',Georgia,'Times New Roman',serif; --lp-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
   background:var(--lp-bg); color:var(--lp-ink); font-family:var(--font-family); font-size:1rem; line-height:1.6; overflow-x:clip;
 }
 [data-theme="dark"] .lp,[data-bs-theme="dark"] .lp{
   --lp-bg:#0C0C11; --lp-tint:#111118; --lp-ink:#ECEAE4; --lp-mute:#9B98A2; --lp-rule:#26252E;
-  --lp-accent:#8B73FF; --lp-on-accent:#0C0C11; --lp-band:#14141C; --lp-band-ink:#ECEAE4; --lp-band-mute:#9B98A2;
+  --lp-accent:#818CF8; --lp-on-accent:#0C0C11; --lp-band:#14141C; --lp-band-ink:#ECEAE4; --lp-band-mute:#9B98A2;
 }
 .lp *{box-sizing:border-box}
 .lp-wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 28px}

@@ -1,9 +1,9 @@
 :root {
   /* Primary brand colors */
-  --color-primary: #4338CA;
-  --color-primary-hover: #3730A3;
+  --color-primary: #4F46E5;
+  --color-primary-hover: #4338CA;
   --color-primary-light: #EEF2FF;
-  --color-primary-dark: #312E81;
+  --color-primary-dark: #3730A3;
   --color-primary-subtle: #E0E7FF;
 
   /* Neutrals */
@@ -78,11 +78,11 @@
 [data-bs-theme="dark"],
 [data-theme="dark"] {
   /* Primary brand colors for dark mode */
-  --color-primary: #6366F1;
-  --color-primary-hover: #818CF8;
-  --color-primary-light: rgba(99, 102, 241, 0.15);
+  --color-primary: #818CF8;
+  --color-primary-hover: #A5B4FC;
+  --color-primary-light: rgba(79, 70, 229, 0.15);
   --color-primary-dark: #A5B4FC;
-  --color-primary-subtle: rgba(99, 102, 241, 0.25);
+  --color-primary-subtle: rgba(79, 70, 229, 0.25);
 
   /* Neutrals */
   --color-bg-main: #0B0F19;
