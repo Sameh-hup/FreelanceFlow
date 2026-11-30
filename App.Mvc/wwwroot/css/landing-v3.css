@@ -271,18 +271,18 @@ a.lp-btn-line:hover{background:var(--lp-ink);color:var(--lp-bg)!important}
 
 /* hover and focus */
 .lp-app{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,border-color .3s}
-.lp-fig:hover .lp-app,.lp-hero-shot:hover .lp-app{transform:translateY(-6px);border-color:color-mix(in srgb,var(--lp-accent) 40%,var(--color-border));box-shadow:0 44px 80px -34px rgba(124,92,255,.5),0 2px 8px rgba(20,14,50,.1)}
+.lp-fig:hover .lp-app,.lp-hero-shot:hover .lp-app{transform:translateY(-6px);border-color:color-mix(in srgb,var(--lp-accent) 40%,var(--color-border));box-shadow:0 44px 80px -34px rgba(79,70,229,.5),0 2px 8px rgba(20,14,50,.1)}
 .lp-hero-chat{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
 .lp-hero-shot:hover .lp-hero-chat{transform:translateY(-4px)}
 .lp-stat,.lp-panel,.lp-row,.lp-msg{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s,background-color .3s}
-.lp-stat:hover,.lp-panel:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--lp-accent) 45%,var(--color-border));box-shadow:0 14px 30px -18px rgba(124,92,255,.55)}
+.lp-stat:hover,.lp-panel:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--lp-accent) 45%,var(--color-border));box-shadow:0 14px 30px -18px rgba(79,70,229,.55)}
 .lp-row:hover{background:color-mix(in srgb,var(--lp-accent) 7%,transparent)}
 .lp-notes li{transition:color .3s,padding-left .3s,border-color .3s}
 .lp-notes li::before{transition:background-color .3s,color .3s,border-color .3s}
 .lp-notes li:hover{color:var(--lp-ink);border-top-color:color-mix(in srgb,var(--lp-accent) 55%,var(--lp-rule))}
 .lp-notes li:hover::before{background:var(--lp-accent);color:#fff;border-color:var(--lp-accent)}
 .lp-btn{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,background .2s,color .2s,filter .2s}
-a.lp-btn-solid:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px rgba(124,92,255,.75)}
+a.lp-btn-solid:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px rgba(79,70,229,.75)}
 a.lp-btn-line:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(20,14,50,.5)}
 a.lp-btn:active{transform:translateY(0);box-shadow:none}
 .lp-links a,.lp-link-sm,.lp-icon-btn{transition:color .2s,background .2s}
@@ -336,8 +336,8 @@ a.lp-btn:active{transform:translateY(0);box-shadow:none}
   .lp-foot-links{flex-wrap:wrap;gap:12px}
 }
 /* hover: clearly visible */
-.lp-fig:hover .lp-app,.lp-hero-shot:hover .lp-app{transform:translateY(-10px) scale(1.012);border-color:var(--lp-accent);box-shadow:0 0 0 1px var(--lp-accent),0 50px 90px -30px rgba(124,92,255,.65),0 2px 8px rgba(20,14,50,.12)}
-.lp-stat:hover,.lp-panel:hover{transform:translateY(-4px);border-color:var(--lp-accent);background:color-mix(in srgb,var(--lp-accent) 9%,var(--color-surface,var(--color-bg-main)));box-shadow:0 0 0 1px var(--lp-accent),0 18px 34px -14px rgba(124,92,255,.65)}
+.lp-fig:hover .lp-app,.lp-hero-shot:hover .lp-app{transform:translateY(-10px) scale(1.012);border-color:var(--lp-accent);box-shadow:0 0 0 1px var(--lp-accent),0 50px 90px -30px rgba(79,70,229,.65),0 2px 8px rgba(20,14,50,.12)}
+.lp-stat:hover,.lp-panel:hover{transform:translateY(-4px);border-color:var(--lp-accent);background:color-mix(in srgb,var(--lp-accent) 9%,var(--color-surface,var(--color-bg-main)));box-shadow:0 0 0 1px var(--lp-accent),0 18px 34px -14px rgba(79,70,229,.65)}
 .lp-row:hover{background:color-mix(in srgb,var(--lp-accent) 12%,transparent)}
 
 
