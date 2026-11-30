@@ -125,10 +125,10 @@ else
                         <span class="text-xs text-muted-ff">Due @milestone.DueDate.ToString("MMM dd, yyyy")</span>
                     </div>
                     <div class="d-flex align-items-center gap-1">
-                        <button type="button" class="btn btn-sm btn-ghost-ff text-xs text-primary" onclick="openAddTaskModal(@milestone.ID, '@Html.Raw(milestone.Name.Replace("'", "\\'"))', '@milestone.DueDate.ToString("yyyy-MM-dd")')">
+                        <button type="button" class="btn btn-sm btn-ghost-ff text-xs text-primary" data-id="@milestone.ID" data-name="@milestone.Name" data-due="@milestone.DueDate.ToString("yyyy-MM-dd")" onclick="openAddTaskModal(Number(this.dataset.id), this.dataset.name, this.dataset.due)">
                             <i class="bi bi-plus-lg me-1"></i> Add Task
                         </button>
-                        <button type="button" class="btn btn-sm btn-ghost-ff text-xs text-secondary-ff p-1" title="Edit Milestone" onclick="openEditMilestoneModal(@milestone.ID, '@Html.Raw(milestone.Name.Replace("'", "\\'"))', '@milestone.DueDate.ToString("yyyy-MM-dd")')">
+                        <button type="button" class="btn btn-sm btn-ghost-ff text-xs text-secondary-ff p-1" title="Edit Milestone" data-id="@milestone.ID" data-name="@milestone.Name" data-due="@milestone.DueDate.ToString("yyyy-MM-dd")" onclick="openEditMilestoneModal(Number(this.dataset.id), this.dataset.name, this.dataset.due)">
                             <i class="bi bi-pencil"></i>
                         </button>
                         <form asp-controller="Milestones" asp-action="Delete" method="post" class="d-inline m-0" data-ff-inline>
@@ -192,7 +192,7 @@ else
                                     }
                                     <span class="badge-ff badge-neutral badge-sm">@task.Status</span>
                                     <div class="d-flex align-items-center gap-1 ms-1">
-                                        <button type="button" class="btn btn-sm btn-ghost-ff p-1 text-secondary-ff" title="Edit Task" onclick="openEditTaskModal(@task.ID, '@Html.Raw(task.Title.Replace("'", "\\'"))', '@task.Priority', '@task.DueDate.ToString("yyyy-MM-dd")', '@milestone.DueDate.ToString("yyyy-MM-dd")')">
+                                        <button type="button" class="btn btn-sm btn-ghost-ff p-1 text-secondary-ff" title="Edit Task" data-id="@task.ID" data-title="@task.Title" data-priority="@task.Priority" data-due="@task.DueDate.ToString("yyyy-MM-dd")" data-milestone-due="@milestone.DueDate.ToString("yyyy-MM-dd")" onclick="openEditTaskModal(Number(this.dataset.id), this.dataset.title, this.dataset.priority, this.dataset.due, this.dataset.milestoneDue)">
                                             <i class="bi bi-pencil"></i>
                                         </button>
                                         <form asp-controller="Tasks" asp-action="Delete" method="post" class="d-inline m-0" data-ff-inline>

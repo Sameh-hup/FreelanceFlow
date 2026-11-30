@@ -11,15 +11,19 @@ public class InvoiceRepository : Repository<Invoice>, IInvoiceRepository
     {
     }
 
-    public async Task<List<Invoice>> GetInvoicesByFreelancerIdAsync(string freelancerId)
+    public async Task<List<Invoice>> GetInvoicesByFreelancerIdAsync(string freelancerId, string? search = null)
     {
-        return await _context.Invoices
+        var query = _context.Invoices
             .AsNoTracking()
             .Include(i => i.Project)
                 .ThenInclude(p => p.Client)
             .Include(i => i.Payments)
-            .Where(i => i.Project.Client.UserID == freelancerId && !i.Project.Client.IsDeleted)
-            .ToListAsync();
+            .Where(i => i.Project.Client.UserID == freelancerId && !i.Project.Client.IsDeleted);
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(i => i.Project.Name.Contains(search) || i.Project.Client.CompanyName.Contains(search));
+
+        return await query.ToListAsync();
     }
 
     public async Task<Invoice?> GetInvoiceWithPaymentsAsync(int invoiceId)
@@ -39,5 +43,14 @@ public class InvoiceRepository : Repository<Invoice>, IInvoiceRepository
             .Include(i => i.Payments)
             .Where(i => i.Project.ClientID == clientId && !i.Project.Client.IsDeleted)
             .ToListAsync();
+    }
+
+    public async Task<Invoice?> GetInvoiceForClientAsync(int invoiceId, int clientId)
+    {
+        return await _context.Invoices
+            .AsNoTracking()
+            .Include(i => i.Project)
+            .Include(i => i.Payments)
+            .FirstOrDefaultAsync(i => i.ID == invoiceId && i.Project.ClientID == clientId && !i.Project.Client.IsDeleted);
     }
 }

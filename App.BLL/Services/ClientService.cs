@@ -28,17 +28,7 @@ public class ClientService : IClientService
 
     public async Task<List<Client>> GetClientsAsync(string freelancerId, string? searchName = null)
     {
-        var clients = await _clientRepository.GetClientsByFreelancerIdAsync(freelancerId);
-
-        if (!string.IsNullOrWhiteSpace(searchName))
-        {
-            var search = searchName.Trim();
-            clients = clients
-                .Where(c => c.CompanyName.Contains(search, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-        }
-
-        return clients;
+        return await _clientRepository.GetClientsByFreelancerIdAsync(freelancerId, searchName?.Trim());
     }
 
     public async Task<Client?> GetClientByIdAsync(int clientId, string freelancerId)
@@ -98,6 +88,8 @@ public class ClientService : IClientService
         foreach (var user in linkedUsers)
         {
             user.IsActive = false;
+            // Same effect as UserManager.UpdateSecurityStampAsync: ends the portal user's session.
+            user.SecurityStamp = Guid.NewGuid().ToString();
         }
 
         return await _context.SaveChangesAsync() > 0;

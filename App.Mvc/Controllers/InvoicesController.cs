@@ -92,7 +92,7 @@ public class InvoicesController : Controller
         }
         catch (Exception ex)
         {
-            ModelState.AddModelError(string.Empty, ex.Message);
+            ModelState.AddModelError(string.Empty, this.SafeMessage(ex));
         }
 
         ViewBag.Projects = await _projectService.GetProjectsAsync(freelancerId);
@@ -143,7 +143,7 @@ public class InvoicesController : Controller
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = ex.Message;
+            TempData["ErrorMessage"] = this.SafeMessage(ex);
         }
 
         return RedirectToAction(nameof(Details), new { id = model.InvoiceID });
@@ -175,7 +175,7 @@ public class InvoicesController : Controller
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = ex.Message;
+            TempData["ErrorMessage"] = this.SafeMessage(ex);
         }
 
         return RedirectToAction(nameof(Index));

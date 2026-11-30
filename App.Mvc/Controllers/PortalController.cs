@@ -75,8 +75,7 @@ public class PortalController : Controller
         var clientId = await GetClientIdAsync();
         if (clientId == null) return Forbid();
 
-        var projects = await _projectRepository.GetProjectsByClientIdAsync(clientId.Value);
-        var project = projects.FirstOrDefault(p => p.ID == id);
+        var project = await _projectRepository.GetProjectForClientAsync(id, clientId.Value);
         if (project == null) return NotFound();
 
         var progress = _projectService.CalculateProgress(project);
@@ -109,8 +108,7 @@ public class PortalController : Controller
         var clientId = await GetClientIdAsync();
         if (clientId == null) return Forbid();
 
-        var invoices = await _invoiceRepository.GetInvoicesByClientIdAsync(clientId.Value);
-        var invoice = invoices.FirstOrDefault(i => i.ID == id);
+        var invoice = await _invoiceRepository.GetInvoiceForClientAsync(id, clientId.Value);
         if (invoice == null) return NotFound();
 
         var balance = _invoiceService.CalculateRemainingBalance(invoice);

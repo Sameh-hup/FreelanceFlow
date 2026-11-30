@@ -64,7 +64,7 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var result = await _signInManager.PasswordSignInAsync(user.UserName!, model.Password, model.RememberMe, lockoutOnFailure: false);
+        var result = await _signInManager.PasswordSignInAsync(user.UserName!, model.Password, model.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded)
         {
             if (user.Role == UserRole.Admin && user.MustChangePassword)
@@ -78,6 +78,12 @@ public class AccountController : Controller
             }
 
             return RedirectToDashboard(user.Role);
+        }
+
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, "Too many failed attempts. Please try again in 10 minutes.");
+            return View(model);
         }
 
         ModelState.AddModelError(string.Empty, "Invalid email or password.");

@@ -1,15 +1,44 @@
 using App.BLL.Extensions;
 using App.DAL.Data;
 using App.Mvc.Services;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.AI;
 using System.ClientModel;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Honor X-Forwarded-For / X-Forwarded-Proto when the app runs behind a proxy or load balancer.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+});
+
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+});
+
+// AI chat: at most 20 requests per minute per signed-in user.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("ai-chat", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+});
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
@@ -53,7 +82,18 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
-        await DbInitializer.SeedAsync(services);
+        var seedLogger = services.GetRequiredService<ILogger<Program>>();
+        var config = services.GetRequiredService<IConfiguration>();
+        _ = bool.TryParse(config["Seed:Demo"], out var seedDemoFlag);
+        var seedOptions = new SeedOptions
+        {
+            AdminEmail = config["Seed:AdminEmail"],
+            AdminPassword = config["Seed:AdminPassword"],
+            DemoPassword = config["Seed:DemoPassword"],
+            SeedDemo = app.Environment.IsDevelopment() || seedDemoFlag,
+            Warn = message => seedLogger.LogWarning("{SeedMessage}", message)
+        };
+        await DbInitializer.SeedAsync(services, seedOptions);
     }
     catch (Exception ex)
     {
@@ -63,6 +103,18 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
+app.UseForwardedHeaders();
+app.UseResponseCompression();
+
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    await next();
+});
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -70,10 +122,21 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        // Cache static assets for a day outside Development (in Development they are never cached, so edits show up).
+        if (!app.Environment.IsDevelopment())
+        {
+            ctx.Context.Response.Headers["Cache-Control"] = "public,max-age=86400";
+        }
+    }
+});
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllerRoute(

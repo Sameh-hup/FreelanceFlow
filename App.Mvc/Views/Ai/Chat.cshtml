@@ -398,6 +398,12 @@
 
             removeThinking();
 
+            if (res.status === 429) {
+                appendMessage('ai', 'You are sending messages too fast. Please wait a minute and try again.');
+                notifyError('Too many requests. Please wait a minute.');
+                return;
+            }
+
             if (!res.ok) {
                 appendMessage('ai', 'Something went wrong. Please try again.');
                 notifyError('The request failed. Please try again.');

@@ -11,11 +11,16 @@ public class ClientRepository : Repository<Client>, IClientRepository
     {
     }
 
-    public async Task<List<Client>> GetClientsByFreelancerIdAsync(string freelancerId)
+    public async Task<List<Client>> GetClientsByFreelancerIdAsync(string freelancerId, string? search = null)
     {
-        return await _dbSet
+        var query = _dbSet
             .AsNoTracking()
-            .Where(c => c.UserID == freelancerId && !c.IsDeleted)
+            .Where(c => c.UserID == freelancerId && !c.IsDeleted);
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(c => c.CompanyName.Contains(search));
+
+        return await query
             .Include(e=>e.Projects)
             .ToListAsync();
     }
@@ -23,6 +28,7 @@ public class ClientRepository : Repository<Client>, IClientRepository
     public async Task<Client?> GetClientWithProjectsAsync(int clientId, string freelancerId)
     {
         return await _dbSet
+            .AsSplitQuery()
             .Include(c => c.PortalUser)
             .Include(c => c.Projects)
                 .ThenInclude(p => p.Milestones)

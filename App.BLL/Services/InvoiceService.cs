@@ -29,18 +29,7 @@ public class InvoiceService : IInvoiceService
 
     public async Task<List<Invoice>> GetInvoicesAsync(string freelancerId, string? searchName = null)
     {
-        var invoices = await _invoiceRepository.GetInvoicesByFreelancerIdAsync(freelancerId);
-
-        if (!string.IsNullOrWhiteSpace(searchName))
-        {
-            var search = searchName.Trim();
-            invoices = invoices.Where(i =>
-                (i.Project?.Name?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                (i.Project?.Client?.CompanyName?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false)
-            ).ToList();
-        }
-
-        return invoices;
+        return await _invoiceRepository.GetInvoicesByFreelancerIdAsync(freelancerId, searchName?.Trim());
     }
 
     public async Task<Invoice?> GetInvoiceDetailsAsync(int invoiceId)

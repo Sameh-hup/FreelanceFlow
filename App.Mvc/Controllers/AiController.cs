@@ -6,6 +6,7 @@ using App.DAL.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using System.Globalization;
@@ -48,6 +49,8 @@ public class AiController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("ai-chat")]
     public async Task<IActionResult> Chat([FromBody] ChatMessageRequest request)
     {
         if (string.IsNullOrWhiteSpace(request?.Message))
@@ -446,7 +449,7 @@ public class AiController : Controller
                 }
                 catch (Exception ex)
                 {
-                    return $"Error adding task: {ex.Message}";
+                    return $"Error adding task: {this.SafeMessage(ex)}";
                 }
             }, new()
             {
@@ -469,7 +472,7 @@ public class AiController : Controller
                 }
                 catch (Exception ex)
                 {
-                    return $"Error updating task status: {ex.Message}";
+                    return $"Error updating task status: {this.SafeMessage(ex)}";
                 }
             }, new()
             {
@@ -502,7 +505,7 @@ public class AiController : Controller
                 }
                 catch (Exception ex)
                 {
-                    return $"Error adding milestone: {ex.Message}";
+                    return $"Error adding milestone: {this.SafeMessage(ex)}";
                 }
             }, new()
             {

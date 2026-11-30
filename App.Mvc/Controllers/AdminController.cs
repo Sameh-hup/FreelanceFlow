@@ -74,6 +74,9 @@ public class AdminController : Controller
         user.IsActive = !user.IsActive;
         await _userManager.UpdateAsync(user);
 
+        // Changing the security stamp ends the user's current sessions at the next validation.
+        await _userManager.UpdateSecurityStampAsync(user);
+
         TempData["SuccessMessage"] = $"User '{user.FullName}' has been {(user.IsActive ? "activated" : "deactivated")}.";
         return RedirectToAction(nameof(Users));
     }

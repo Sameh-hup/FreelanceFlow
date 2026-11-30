@@ -96,7 +96,7 @@ public class ProjectsController : Controller
         }
         catch (Exception ex)
         {
-            ModelState.AddModelError(string.Empty, ex.Message);
+            ModelState.AddModelError(string.Empty, this.SafeMessage(ex));
         }
 
         ViewBag.Clients = await _clientService.GetClientsAsync(freelancerId);
@@ -166,7 +166,7 @@ public class ProjectsController : Controller
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = ex.Message;
+            TempData["ErrorMessage"] = this.SafeMessage(ex);
         }
 
         return RedirectToAction(nameof(Index));

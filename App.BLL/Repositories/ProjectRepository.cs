@@ -11,21 +11,27 @@ public class ProjectRepository : Repository<Project>, IProjectRepository
     {
     }
 
-    public async Task<List<Project>> GetProjectsByFreelancerIdAsync(string freelancerId)
+    public async Task<List<Project>> GetProjectsByFreelancerIdAsync(string freelancerId, string? search = null)
     {
-        return await _dbSet
+        var query = _dbSet
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(p => p.Client)
             .Include(p => p.Milestones)
                 .ThenInclude(m => m.Tasks)
             .Include(p => p.Invoices)
-            .Where(p => p.Client.UserID == freelancerId && !p.Client.IsDeleted)
-            .ToListAsync();
+            .Where(p => p.Client.UserID == freelancerId && !p.Client.IsDeleted);
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(p => p.Name.Contains(search));
+
+        return await query.ToListAsync();
     }
 
     public async Task<Project?> GetProjectDetailsAsync(int projectId, string freelancerId)
     {
         return await _dbSet
+            .AsSplitQuery()
             .Include(p => p.Client)
             .Include(p => p.Milestones.OrderBy(m => m.SortOrder))
                 .ThenInclude(m => m.Tasks.OrderBy(t => t.SortOrder))
@@ -37,11 +43,24 @@ public class ProjectRepository : Repository<Project>, IProjectRepository
     {
         return await _dbSet
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(p => p.Client)
             .Include(p => p.Milestones.OrderBy(m => m.SortOrder))
                 .ThenInclude(m => m.Tasks.OrderBy(t => t.SortOrder))
             .Include(p => p.Invoices)
             .Where(p => p.ClientID == clientId && !p.Client.IsDeleted)
             .ToListAsync();
+    }
+
+    public async Task<Project?> GetProjectForClientAsync(int projectId, int clientId)
+    {
+        return await _dbSet
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Include(p => p.Client)
+            .Include(p => p.Milestones.OrderBy(m => m.SortOrder))
+                .ThenInclude(m => m.Tasks.OrderBy(t => t.SortOrder))
+            .Include(p => p.Invoices)
+            .FirstOrDefaultAsync(p => p.ID == projectId && p.ClientID == clientId && !p.Client.IsDeleted);
     }
 }

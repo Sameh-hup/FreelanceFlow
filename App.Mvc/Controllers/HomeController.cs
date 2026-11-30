@@ -1,10 +1,12 @@
 using App.BLL.Interfaces.Services;
 using App.DAL.Entities;
 using App.DAL.Enums;
+using App.Mvc.Models;
 using App.Mvc.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 
 namespace App.Mvc.Controllers;
 
@@ -91,6 +93,13 @@ public class HomeController : Controller
         };
 
         return View("Index", model);
+    }
+
+    [AllowAnonymous]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 
     [HttpGet]

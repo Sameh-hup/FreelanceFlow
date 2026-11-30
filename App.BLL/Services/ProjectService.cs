@@ -27,15 +27,7 @@ public class ProjectService : IProjectService
 
     public async Task<List<Project>> GetProjectsAsync(string freelancerId, string? searchName = null)
     {
-        var projects = await _projectRepository.GetProjectsByFreelancerIdAsync(freelancerId);
-        if (!string.IsNullOrWhiteSpace(searchName))
-        {
-            var search = searchName.Trim();
-            projects = projects
-                .Where(p => p.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-        }
-        return projects;
+        return await _projectRepository.GetProjectsByFreelancerIdAsync(freelancerId, searchName?.Trim());
     }
 
     public async Task<Project?> GetProjectDetailsAsync(int projectId, string freelancerId)

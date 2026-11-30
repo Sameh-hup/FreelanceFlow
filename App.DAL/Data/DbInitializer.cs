@@ -6,10 +6,20 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace App.DAL.Data;
 
+public sealed class SeedOptions
+{
+    public string? AdminEmail { get; set; }
+    public string? AdminPassword { get; set; }
+    public string? DemoPassword { get; set; }
+    public bool SeedDemo { get; set; }
+    public Action<string>? Warn { get; set; }
+}
+
 public static class DbInitializer
 {
-    public static async Task SeedAsync(IServiceProvider serviceProvider)
+    public static async Task SeedAsync(IServiceProvider serviceProvider, SeedOptions? options = null)
     {
+        options ??= new SeedOptions();
         var context = serviceProvider.GetRequiredService<AppDbContext>();
         await context.Database.MigrateAsync();
 
@@ -26,54 +36,58 @@ public static class DbInitializer
             }
         }
 
-        // 2. Seed Admin user
-        var adminEmail = "admin@flow.com";
-        var adminUser = await userManager.FindByEmailAsync(adminEmail);
-        if (adminUser == null)
+        // 2. Seed Admin user (credentials come from configuration, never from code)
+        var warn = options.Warn ?? (_ => { });
+        if (!string.IsNullOrWhiteSpace(options.AdminEmail) && !string.IsNullOrWhiteSpace(options.AdminPassword))
         {
-            adminUser = new User
+            var adminEmail = options.AdminEmail.Trim();
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+            if (adminUser == null)
             {
-                UserName = adminEmail,
-                Email = adminEmail,
-                FullName = "System Administrator",
-                Role = UserRole.Admin,
-                IsActive = true,
-                MustChangePassword = false,
-                CreatedAtUtc = DateTime.UtcNow,
-                EmailConfirmed = true
-            };
+                adminUser = new User
+                {
+                    UserName = adminEmail,
+                    Email = adminEmail,
+                    FullName = "System Administrator",
+                    Role = UserRole.Admin,
+                    IsActive = true,
+                    MustChangePassword = false,
+                    CreatedAtUtc = DateTime.UtcNow,
+                    EmailConfirmed = true
+                };
 
-            var result = await userManager.CreateAsync(adminUser, "Admin@123");
-            if (result.Succeeded)
-            {
-                await userManager.AddToRoleAsync(adminUser, "Admin");
+                var result = await userManager.CreateAsync(adminUser, options.AdminPassword);
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(adminUser, "Admin");
+                }
+                else
+                {
+                    warn("Could not create the admin account: " + string.Join("; ", result.Errors.Select(e => e.Description)));
+                }
             }
         }
-
-        // Also check if admin@freelanceflow.com exists
-        var legacyAdmin = await userManager.FindByEmailAsync("admin@freelanceflow.com");
-        if (legacyAdmin == null)
+        else if ((await userManager.GetUsersInRoleAsync("Admin")).Count == 0)
         {
-            var lAdmin = new User
-            {
-                UserName = "admin@freelanceflow.com",
-                Email = "admin@freelanceflow.com",
-                FullName = "System Admin",
-                Role = UserRole.Admin,
-                IsActive = true,
-                MustChangePassword = false,
-                CreatedAtUtc = DateTime.UtcNow,
-                EmailConfirmed = true
-            };
-            var res = await userManager.CreateAsync(lAdmin, "Admin@123456");
-            if (res.Succeeded) await userManager.AddToRoleAsync(lAdmin, "Admin");
+            warn("No admin account exists and none was created. Set Seed:AdminEmail and Seed:AdminPassword " +
+                 "(locally: dotnet user-secrets set \"Seed:AdminEmail\" \"you@example.com\" and dotnet user-secrets set \"Seed:AdminPassword\" \"<password>\" in the App.Mvc folder) and restart.");
         }
 
-        // 3. Seed Freelancer user
+        if (!options.SeedDemo)
+            return;
+
+        // 3. Seed demo Freelancer user (development, or when Seed:Demo is true)
         var freelancerEmail = "freelancer@flow.com";
         var freelancer = await userManager.FindByEmailAsync(freelancerEmail);
         if (freelancer == null)
         {
+            if (string.IsNullOrWhiteSpace(options.DemoPassword))
+            {
+                warn("Demo data was skipped because Seed:DemoPassword is not set " +
+                     "(locally: dotnet user-secrets set \"Seed:DemoPassword\" \"<password>\").");
+                return;
+            }
+
             freelancer = new User
             {
                 UserName = freelancerEmail,
@@ -86,10 +100,15 @@ public static class DbInitializer
                 EmailConfirmed = true
             };
 
-            var result = await userManager.CreateAsync(freelancer, "Flow@123");
+            var result = await userManager.CreateAsync(freelancer, options.DemoPassword);
             if (result.Succeeded)
             {
                 await userManager.AddToRoleAsync(freelancer, "Freelancer");
+            }
+            else
+            {
+                warn("Could not create the demo freelancer: " + string.Join("; ", result.Errors.Select(e => e.Description)));
+                return;
             }
         }
 
@@ -137,7 +156,7 @@ public static class DbInitializer
             // 5. Seed Client Portal User linked to Client 1 (Acme Corp)
             var clientEmail = "client@flow.com";
             var clientUser = await userManager.FindByEmailAsync(clientEmail);
-            if (clientUser == null)
+            if (clientUser == null && !string.IsNullOrWhiteSpace(options.DemoPassword))
             {
                 clientUser = new User
                 {
@@ -152,7 +171,7 @@ public static class DbInitializer
                     EmailConfirmed = true
                 };
 
-                var clientRes = await userManager.CreateAsync(clientUser, "Flow@123");
+                var clientRes = await userManager.CreateAsync(clientUser, options.DemoPassword);
                 if (clientRes.Succeeded)
                 {
                     await userManager.AddToRoleAsync(clientUser, "Client");

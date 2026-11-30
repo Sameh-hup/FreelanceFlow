@@ -12,13 +12,17 @@ public class SystemClock : IClock
 
     private static TimeZoneInfo GetCairoTimeZone()
     {
-        try
+        foreach (var id in new[] { "Egypt Standard Time", "Africa/Cairo" })
         {
-            return TimeZoneInfo.FindSystemTimeZoneById("Egypt Standard Time");
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById(id);
+            }
+            catch (TimeZoneNotFoundException) { }
+            catch (InvalidTimeZoneException) { }
         }
-        catch (TimeZoneNotFoundException)
-        {
-            return TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
-        }
+
+        // No tz database on this machine (for example a minimal container): fall back to a fixed UTC+2.
+        return TimeZoneInfo.CreateCustomTimeZone("Cairo-fixed", TimeSpan.FromHours(2), "Cairo (UTC+2)", "Cairo (UTC+2)");
     }
 }

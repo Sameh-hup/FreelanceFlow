@@ -46,7 +46,7 @@ public class MilestonesController : Controller
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = ex.Message;
+            TempData["ErrorMessage"] = this.SafeMessage(ex);
         }
 
         return RedirectToAction("Details", "Projects", new { id = model.ProjectID });
@@ -75,7 +75,7 @@ public class MilestonesController : Controller
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = ex.Message;
+            TempData["ErrorMessage"] = this.SafeMessage(ex);
         }
         return RedirectToAction("Details", "Projects", new { id = projectId });
     }
