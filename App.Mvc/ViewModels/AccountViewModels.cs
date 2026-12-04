@@ -113,3 +113,27 @@ public class ProfileViewModel
     public int Projects { get; set; }
     public int Invoices { get; set; }
 }
+public class ForgotPasswordViewModel
+{
+    [Required (ErrorMessage ="Email Is required")]
+    [EmailAddress]
+    public string Email {  set; get; }
+}
+public class ResetPasswordViewModel
+{
+    [Required]
+    [EmailAddress]
+    public string Email { get; set; }
+    [Required]
+    public string Token { get; set; }
+    [Required(ErrorMessage = "Password is required")]
+    [DataType(DataType.Password)]
+    [MinLength(8, ErrorMessage = "Password must be at least 8 characters")]
+    [Display(Name = "New Password")]
+    public string NewPassword { get; set; }
+    [Required(ErrorMessage = "Confirm Password is required")]
+    [DataType(DataType.Password)]
+    [Compare("NewPassword", ErrorMessage = "Passwords do not match")]
+    [Display(Name = "Confirm New Password")]
+    public string ConfirmPassword { get; set; }
+}

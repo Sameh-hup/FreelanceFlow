@@ -14,21 +14,55 @@ namespace App.Mvc.Controllers;
 
 public class AccountController : Controller
 {
+
+    private const string ResetEmailTemplate = """
+         <!DOCTYPE html>
+        <html><head><meta charset="utf-8"><meta name="color-scheme" content="dark light"></head>
+        <body style="margin:0;padding:0;background-color:#0B1020;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0B1020;padding:32px 12px;">
+        <tr><td align="center">
+          <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;font-family:Inter,Segoe UI,Arial,sans-serif;">
+            <tr><td align="center" style="padding-bottom:20px;">
+              <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+                <td width="36" height="36" align="center" style="background-color:#4F46E5;border-radius:10px;color:#ffffff;font-size:20px;font-weight:700;font-family:Georgia,serif;">F</td>
+                <td style="padding-left:10px;color:#F1F5F9;font-size:20px;font-weight:600;font-family:Georgia,serif;">FreelanceFlow</td>
+              </tr></table>
+            </td></tr>
+            <tr><td style="background-color:#151B2E;border:1px solid #263050;border-radius:16px;padding:36px 32px;">
+              <div style="color:#818CF8;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;padding-bottom:10px;">Password reset</div>
+              <div style="color:#F1F5F9;font-size:24px;font-weight:700;line-height:1.3;padding-bottom:14px;">Reset your password</div>
+              <div style="color:#A7B0C5;font-size:15px;line-height:1.6;padding-bottom:26px;">Hi There, we got a request to reset the password for your FreelanceFlow account. Tap the button to choose a new one.</div>
+              <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+                <td align="center" style="background-color:#4F46E5;border-radius:10px;"><a href="{LINK}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;">Reset password</a></td>
+              </tr></table>
+              <div style="color:#A7B0C5;font-size:13px;line-height:1.6;padding-top:24px;">This link works once and expires in <b style="color:#F1F5F9;">1 hour</b>.</div>
+              <div style="border-top:1px solid #263050;margin-top:26px;padding-top:18px;color:#7C86A0;font-size:12px;line-height:1.6;">Button not working? Copy this link into your browser:<br><a href="{LINK}" style="color:#818CF8;word-break:break-all;">{LINK}</a></div>
+            </td></tr>
+            <tr><td align="center" style="padding-top:20px;color:#7C86A0;font-size:12px;line-height:1.6;">Didn't ask for this? Ignore this email. Your password stays the same.<br>FreelanceFlow</td></tr>
+          </table>
+        </td></tr></table>
+        </body></html>
+        
+        """;
+
     private readonly SignInManager<User> _signInManager;
     private readonly UserManager<User> _userManager;
     private readonly IAuthService _authService;
+    private readonly IEmailService _emailService;
     private readonly AppDbContext _context;
 
     public AccountController(
         SignInManager<User> signInManager,
         UserManager<User> userManager,
         IAuthService authService,
-        AppDbContext context)
+        AppDbContext context,
+        IEmailService emailService)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _authService = authService;
         _context = context;
+        _emailService = emailService;
     }
 
     [HttpGet]
@@ -228,5 +262,58 @@ public class AccountController : Controller
             UserRole.Client => RedirectToAction("Index", "Portal"),
             _ => RedirectToAction("Index", "Home")
         };
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ForgotPassword()
+    {
+        ViewData["HideSidebar"] = true;
+        return View(new ForgotPasswordViewModel { });
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult>ForgotPassword(ForgotPasswordViewModel model)
+    {
+        if(!ModelState.IsValid) return View(model);
+        var token = await _authService.GeneratePasswordResetTokenAsync(model.Email);
+        if(!string.IsNullOrWhiteSpace(token))
+        {
+            var resetUrl = Url.Action(
+                 nameof(ResetPassword),
+                 "Account",
+                 new { email = model.Email.Trim().ToLowerInvariant(), token },
+                 protocol: Request.Scheme
+                );
+            var htmlbody = ResetEmailTemplate.Replace("{LINK}", System.Net.WebUtility.HtmlEncode(resetUrl));
+                            
+            await _emailService.SendEmailAsync(model.Email, "Reset your password", htmlbody);
+        }
+
+       TempData["SuccessMessage"]= "If an account with that email exists, a password reset link has been sent.";
+        return RedirectToAction("Login", "Account");
+    }
+    [HttpGet]
+    public async Task<IActionResult> ResetPassword(string? email, string? token)
+    {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
+            return BadRequest();
+        return View(new ResetPasswordViewModel { Email = email, Token = token });
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult>ResetPassword(ResetPasswordViewModel model)
+    {
+        if(!ModelState.IsValid) return View(model);
+        
+        var result = await _authService.ResetPasswordAsync(model.Email, model.Token, model.NewPassword);
+        if (result)
+        {
+            TempData["SuccessMessage"] = "Your password has been set successfully. Please sign in.";
+            return RedirectToAction(nameof(Login));
+        }
+        ModelState.AddModelError("", "This link is invalid or has expired.");
+        return View(model);
+
+
     }
 }

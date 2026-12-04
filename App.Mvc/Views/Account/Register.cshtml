@@ -54,7 +54,10 @@
                     <label asp-for="Password" class="form-label text-sm fw-medium text-dark"></label>
                     <div class="input-group">
                         <span class="input-group-text bg-white text-muted border-end-0"><i class="bi bi-lock"></i></span>
-                        <input asp-for="Password" type="password" class="form-control border-start-0" placeholder="At least 8 characters" required />
+                        <input asp-for="Password" type="password" id="registerPassword" class="form-control border-start-0 border-end-0" placeholder="At least 8 characters" required />
+                        <button type="button" class="input-group-text bg-white text-muted border-start-0" onclick="togglePasswordVisibility('registerPassword', 'registerEyeIcon')" aria-label="Show password">
+                            <i class="bi bi-eye" id="registerEyeIcon"></i>
+                        </button>
                     </div>
                     <span asp-validation-for="Password" class="text-danger text-xs"></span>
                 </div>
@@ -63,7 +66,10 @@
                     <label asp-for="ConfirmPassword" class="form-label text-sm fw-medium text-dark"></label>
                     <div class="input-group">
                         <span class="input-group-text bg-white text-muted border-end-0"><i class="bi bi-lock-fill"></i></span>
-                        <input asp-for="ConfirmPassword" type="password" class="form-control border-start-0" placeholder="Confirm your password" required />
+                        <input asp-for="ConfirmPassword" type="password" id="registerConfirmPassword" class="form-control border-start-0 border-end-0" placeholder="Confirm your password" required />
+                        <button type="button" class="input-group-text bg-white text-muted border-start-0" onclick="togglePasswordVisibility('registerConfirmPassword', 'registerConfirmEyeIcon')" aria-label="Show password">
+                            <i class="bi bi-eye" id="registerConfirmEyeIcon"></i>
+                        </button>
                     </div>
                     <span asp-validation-for="ConfirmPassword" class="text-danger text-xs"></span>
                 </div>

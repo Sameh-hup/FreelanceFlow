@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using App.BLL.Interfaces.Services;
@@ -6,6 +7,7 @@ using App.DAL.Data;
 using App.DAL.Entities;
 using App.DAL.Enums;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
@@ -181,5 +183,36 @@ public class AuthService : IAuthService
     {
         byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData));
         return Convert.ToHexString(bytes).ToLowerInvariant();
+    }
+
+    public async Task<string> GeneratePasswordResetTokenAsync(string email)
+    {
+        User? user = await _userManager.FindByEmailAsync(email);
+        if (user == null || !user.IsActive) return string.Empty;
+
+        string rawToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+        return WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(rawToken));
+    }
+
+    public async Task<bool> ResetPasswordAsync(string email, string encodedToken, string newPassword)
+    {
+        var user = await _userManager.FindByEmailAsync(email.Trim().ToLowerInvariant());
+        if (user == null || !user.IsActive) return false;
+        string rawToken;
+        try
+        {
+             rawToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(encodedToken));
+        }
+        catch
+        {
+            return false;
+        }
+
+        var result = await _userManager.ResetPasswordAsync(user, rawToken, newPassword);
+
+        return result.Succeeded;
+
+
     }
 }
