@@ -6,6 +6,7 @@ using App.Mvc.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
@@ -104,6 +105,7 @@ public class AccountController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
     {
         ViewData["HideSidebar"] = true;
@@ -122,6 +124,12 @@ public class AccountController : Controller
             ModelState.AddModelError(string.Empty, "Your account has been deactivated. Please contact support.");
             return View(model);
         }
+        if (!await _userManager.CheckPasswordAsync(user, model.Password))
+        {
+            await _userManager.AccessFailedAsync(user);
+            ModelState.AddModelError(string.Empty, "Invalid email or password.");
+            return View(model);
+        }
         var result = await _signInManager.PasswordSignInAsync(user.UserName!, model.Password, model.RememberMe, lockoutOnFailure: true);
         if (result.IsNotAllowed)
         {
@@ -130,10 +138,17 @@ public class AccountController : Controller
             {
 
                 string htmlbody = VerifyEmailTemplate.Replace("{CODE}", System.Net.WebUtility.HtmlEncode(token));
-                await _emailService.SendEmailAsync(model.Email, "Confirmed Email Code", htmlbody);
-                
+                try
+                {
+                    await _emailService.SendEmailAsync(model.Email, "Confirmed Email Code", htmlbody);
+                    TempData["SuccessMessage"] = "We sent a 6-digit code to your email.";
+                }
+                catch
+                {
+                    TempData["ErrorMessage"] = "Could not send email right now. Try Resend.";
+                }
+
             }
-            TempData["SuccessMessage"] = "We sent a 6-digit code to your email.";
             return RedirectToAction(nameof(VerifyEmail), new { email = model.Email.Trim().ToLowerInvariant() });
         }
 
@@ -148,9 +163,9 @@ public class AccountController : Controller
             {
                 return Redirect(returnUrl);
             }
-           
 
-                return RedirectToDashboard(user.Role);
+
+            return RedirectToDashboard(user.Role);
         }
 
         if (result.IsLockedOut)
@@ -178,6 +193,7 @@ public class AccountController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         ViewData["HideSidebar"] = true;
@@ -196,20 +212,17 @@ public class AccountController : Controller
         {
 
             string htmlbody = VerifyEmailTemplate.Replace("{CODE}", System.Net.WebUtility.HtmlEncode(token));
-            await _emailService.SendEmailAsync(model.Email, "Confirmed Email Code", htmlbody);
-            //var result = await _authService.ValidEmailTokenAsync(model.Email,token);
-            //if (result)
-            //{
-               
-            //    if (success)
-            //    {
-            //        TempData["SuccessMessage"] = "Account registered successfully! Please log in.";
-            //        return RedirectToAction(nameof(Login));
-            //    }
-            //}
+            try
+            {
+                await _emailService.SendEmailAsync(model.Email, "Confirmed Email Code", htmlbody);
+                TempData["SuccessMessage"] = "We sent a 6-digit code to your email.";
+            }
+            catch
+            {
+                TempData["ErrorMessage"] = "Could not send email right now. Try Resend.";
+            }
         }
-        TempData["SuccessMessage"]  = "We sent a 6-digit code to your email.";
-        return RedirectToAction(nameof(VerifyEmail),new {email=model.Email.Trim().ToLowerInvariant()});
+        return RedirectToAction(nameof(VerifyEmail), new { email = model.Email.Trim().ToLowerInvariant() });
     }
 
     [HttpGet]
@@ -330,11 +343,11 @@ public class AccountController : Controller
     }
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult>ForgotPassword(ForgotPasswordViewModel model)
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
     {
-        if(!ModelState.IsValid) return View(model);
+        if (!ModelState.IsValid) return View(model);
         var token = await _authService.GeneratePasswordResetTokenAsync(model.Email);
-        if(!string.IsNullOrWhiteSpace(token))
+        if (!string.IsNullOrWhiteSpace(token))
         {
             var resetUrl = Url.Action(
                  nameof(ResetPassword),
@@ -343,11 +356,11 @@ public class AccountController : Controller
                  protocol: Request.Scheme
                 );
             var htmlbody = ResetEmailTemplate.Replace("{LINK}", System.Net.WebUtility.HtmlEncode(resetUrl));
-                            
+
             await _emailService.SendEmailAsync(model.Email, "Reset your password", htmlbody);
         }
 
-       TempData["SuccessMessage"]= "If an account with that email exists, a password reset link has been sent.";
+        TempData["SuccessMessage"] = "If an account with that email exists, a password reset link has been sent.";
         return RedirectToAction("Login", "Account");
     }
     [HttpGet]
@@ -359,10 +372,10 @@ public class AccountController : Controller
     }
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult>ResetPassword(ResetPasswordViewModel model)
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
     {
-        if(!ModelState.IsValid) return View(model);
-        
+        if (!ModelState.IsValid) return View(model);
+
         var result = await _authService.ResetPasswordAsync(model.Email, model.Token, model.NewPassword);
         if (result)
         {
@@ -376,10 +389,10 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult VerifyEmail(string ? email)
+    public IActionResult VerifyEmail(string? email)
     {
         ViewData["HideSidebar"] = true;
-        if (string.IsNullOrWhiteSpace(email))return RedirectToAction(nameof(Login));
+        if (string.IsNullOrWhiteSpace(email)) return RedirectToAction(nameof(Login));
 
         return View(new VerifyEmailViewModel { Email = email });
     }
@@ -389,10 +402,10 @@ public class AccountController : Controller
     public async Task<IActionResult> VerifyEmail(VerifyEmailViewModel model)
     {
         ViewData["HideSidebar"] = true;
-        if(!ModelState.IsValid)return View(model);
+        if (!ModelState.IsValid) return View(model);
 
         var isValid = await _authService.ValidEmailTokenAsync(model.Email, model.Code);
-        if(isValid)
+        if (isValid)
         {
             TempData["SuccessMessage"] = "Email verified successfully! Please sign in.";
             return RedirectToAction(nameof(Login));
@@ -400,5 +413,32 @@ public class AccountController : Controller
         ModelState.AddModelError(string.Empty, "Invalid or expired verification code.");
         return View(model);
     }
-
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")] 
+    public async Task<IActionResult> ResendCode(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return RedirectToAction(nameof(Login));
+        var cleanEmail = email.Trim().ToLowerInvariant();
+        var token = await _authService.GenerateValidEmailTokenAsync(cleanEmail);
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            string htmlbody = VerifyEmailTemplate.Replace("{CODE}", System.Net.WebUtility.HtmlEncode(token));
+            try
+            {
+                await _emailService.SendEmailAsync(email, "Confirmed Email Code", htmlbody);
+                TempData["SuccessMessage"] = "A new 6-Digit Code has been sent to your email";
+            }
+            catch
+            {
+                TempData["ErrorMessage"] = "Could not send email right now. Try Resend again.";
+            }
+        }
+        else
+        {
+            TempData["SuccessMessage"] = "If this email is pending verification, a new code has been sent.";
+        }
+        return RedirectToAction(nameof(VerifyEmail), new { email = cleanEmail });
+    }
 }
+
