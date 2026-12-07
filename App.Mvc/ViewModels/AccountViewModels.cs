@@ -117,23 +117,34 @@ public class ForgotPasswordViewModel
 {
     [Required (ErrorMessage ="Email Is required")]
     [EmailAddress]
-    public string Email {  set; get; }
+    public string Email {  set; get; } = string.Empty;
 }
 public class ResetPasswordViewModel
 {
     [Required]
     [EmailAddress]
-    public string Email { get; set; }
+    public string Email { get; set; } = string.Empty;
     [Required]
-    public string Token { get; set; }
+    public string Token { get; set; } = string.Empty;
     [Required(ErrorMessage = "Password is required")]
     [DataType(DataType.Password)]
     [MinLength(8, ErrorMessage = "Password must be at least 8 characters")]
     [Display(Name = "New Password")]
-    public string NewPassword { get; set; }
+    public string NewPassword { get; set; } = string.Empty;
     [Required(ErrorMessage = "Confirm Password is required")]
     [DataType(DataType.Password)]
     [Compare("NewPassword", ErrorMessage = "Passwords do not match")]
     [Display(Name = "Confirm New Password")]
-    public string ConfirmPassword { get; set; }
+    public string ConfirmPassword { get; set; } = string.Empty;
+}
+public class VerifyEmailViewModel
+{
+    [Required]
+    [EmailAddress]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Verification code is required")]
+    [StringLength(6, MinimumLength = 6, ErrorMessage = "Code must be 6 digits")]
+    [Display(Name = "Verification Code")]
+    public string Code { get; set; } = string.Empty;
 }

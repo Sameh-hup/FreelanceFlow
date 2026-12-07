@@ -118,7 +118,8 @@ public class AuthService : IAuthService
             Email = clientEmail.Trim().ToLowerInvariant(),
             TokenHash = tokenHash,
             ExpiresAtUtc = _clock.UtcNow.AddDays(7),
-            CreatedByUserId = freelancerId
+            CreatedByUserId = freelancerId,
+            
         };
 
         await _context.Invitation.AddAsync(invitation);
@@ -160,7 +161,8 @@ public class AuthService : IAuthService
             ClientId = invitation.ClientID,
             IsActive = true,
             MustChangePassword = false,
-            CreatedAtUtc = _clock.UtcNow
+            CreatedAtUtc = _clock.UtcNow,
+            EmailConfirmed = true
         };
 
         var result = await _userManager.CreateAsync(user, password);
@@ -197,6 +199,8 @@ public class AuthService : IAuthService
 
     public async Task<bool> ResetPasswordAsync(string email, string encodedToken, string newPassword)
     {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(encodedToken))
+            return false;
         var user = await _userManager.FindByEmailAsync(email.Trim().ToLowerInvariant());
         if (user == null || !user.IsActive) return false;
         string rawToken;
@@ -214,5 +218,24 @@ public class AuthService : IAuthService
         return result.Succeeded;
 
 
+    }
+
+    public async Task<string> GenerateValidEmailTokenAsync(string email)
+    {
+        var user = await _userManager.FindByEmailAsync(email.Trim().ToLowerInvariant());
+        if (user == null || !user.IsActive || user.EmailConfirmed) return string.Empty;
+        string rowToken= await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        return rowToken;
+            
+    }
+
+    public async Task<bool> ValidEmailTokenAsync(string email, string encodedToken)
+    {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(encodedToken))
+            return false;
+        var user = await _userManager.FindByEmailAsync(email.Trim().ToLowerInvariant());
+        if (user == null || !user.IsActive) return false;
+        var result = await _userManager.ConfirmEmailAsync(user, encodedToken.Trim());
+        return result.Succeeded;
     }
 }

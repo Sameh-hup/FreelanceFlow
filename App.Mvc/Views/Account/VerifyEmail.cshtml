@@ -1,0 +1,67 @@
+﻿@model App.Mvc.ViewModels.VerifyEmailViewModel
+@{
+    ViewData["Title"] = "Verify Email";
+}
+
+<div class="min-vh-100 d-flex flex-column justify-content-center py-5 bg-light">
+    <div class="container" style="max-width: 440px;">
+        <!-- Branding -->
+        <div class="text-center mb-4">
+            <h1 class="mb-2 lh-1">
+                <img src="~/brand/freelanceflow-logo-for-light-bg.svg" alt="FreelanceFlow" height="42" class="ff-l" asp-append-version="true" />
+                <img src="~/brand/freelanceflow-logo-for-dark-bg.svg" alt="" aria-hidden="true" height="42" class="ff-d" asp-append-version="true" />
+            </h1>
+        </div>
+
+        <!-- Card -->
+        <div class="ff-card p-4 p-md-5 mb-4 shadow-sm bg-white rounded-3">
+            <h2 class="h2 fs-5 mb-2 text-dark fw-semibold">Verify your email</h2>
+            <p class="text-sm text-secondary-ff mb-3">
+                We sent a 6-digit verification code to <strong class="text-dark">@Model.Email</strong>.
+            </p>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger py-2 px-3 text-sm mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+                    <div>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <form asp-action="VerifyEmail" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Email" />
+
+                <div class="mb-4">
+                    <label asp-for="Code" class="form-label text-sm fw-medium text-dark"></label>
+                    <input asp-for="Code"
+                           maxlength="6"
+                           minlength="6"
+                           inputmode="numeric"
+                           pattern="[0-9]{6}"
+                           autocomplete="one-time-code"
+                           placeholder="000000"
+                           class="form-control text-center fs-4 fw-semibold"
+                           style="letter-spacing: 0.45rem;"
+                           autofocus
+                           required />
+                    <span asp-validation-for="Code" class="text-danger text-xs"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary-ff w-100 py-2">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Verify email</span>
+                </button>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+                <a asp-action="Login" class="text-sm fw-semibold text-primary">Back to sign in</a>
+            </div>
+        </div>
+    </div>
+</div>

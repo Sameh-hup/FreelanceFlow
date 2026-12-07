@@ -11,4 +11,6 @@ public interface IAuthService
     Task<bool> RegisterClientByInvitationTokenAsync(string token, string name, string password);
     Task<string> GeneratePasswordResetTokenAsync(string email);
     Task<bool> ResetPasswordAsync(string email, string encodedToken, string newPassword);
+    Task<string> GenerateValidEmailTokenAsync(string email);
+    Task<bool>ValidEmailTokenAsync(string email,string encodedToken);
 }
