@@ -235,7 +235,10 @@ public class AuthService : IAuthService
             return false;
         var user = await _userManager.FindByEmailAsync(email.Trim().ToLowerInvariant());
         if (user == null || !user.IsActive) return false;
+        if (await _userManager.IsLockedOutAsync(user)) return false;
         var result = await _userManager.ConfirmEmailAsync(user, encodedToken.Trim());
-        return result.Succeeded;
+        if (!result.Succeeded) { await _userManager.AccessFailedAsync(user); return false; }
+        await _userManager.ResetAccessFailedCountAsync(user);
+        return true;
     }
 }

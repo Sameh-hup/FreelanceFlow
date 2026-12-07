@@ -124,12 +124,20 @@ public class AccountController : Controller
             ModelState.AddModelError(string.Empty, "Your account has been deactivated. Please contact support.");
             return View(model);
         }
+
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            ModelState.AddModelError(string.Empty, "Too many failed attempts. Please try again in 10 minutes.");
+            return View(model);
+        }
+
         if (!await _userManager.CheckPasswordAsync(user, model.Password))
         {
             await _userManager.AccessFailedAsync(user);
             ModelState.AddModelError(string.Empty, "Invalid email or password.");
             return View(model);
         }
+
         var result = await _signInManager.PasswordSignInAsync(user.UserName!, model.Password, model.RememberMe, lockoutOnFailure: true);
         if (result.IsNotAllowed)
         {
@@ -167,14 +175,6 @@ public class AccountController : Controller
 
             return RedirectToDashboard(user.Role);
         }
-
-        if (result.IsLockedOut)
-        {
-            ModelState.AddModelError(string.Empty, "Too many failed attempts. Please try again in 10 minutes.");
-            return View(model);
-        }
-
-
 
         ModelState.AddModelError(string.Empty, "Invalid email or password.");
         return View(model);
@@ -343,6 +343,7 @@ public class AccountController : Controller
     }
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
@@ -356,8 +357,14 @@ public class AccountController : Controller
                  protocol: Request.Scheme
                 );
             var htmlbody = ResetEmailTemplate.Replace("{LINK}", System.Net.WebUtility.HtmlEncode(resetUrl));
-
-            await _emailService.SendEmailAsync(model.Email, "Reset your password", htmlbody);
+            try
+            {
+                await _emailService.SendEmailAsync(model.Email, "Reset your password", htmlbody);
+            }
+            catch
+            {
+                TempData["ErrorMessage"] = "Could not send email right now. Try Resend again.";
+            }
         }
 
         TempData["SuccessMessage"] = "If an account with that email exists, a password reset link has been sent.";
@@ -372,6 +379,7 @@ public class AccountController : Controller
     }
     [HttpPost]
     [ValidateAntiForgeryToken]
+    
     public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
@@ -399,6 +407,7 @@ public class AccountController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> VerifyEmail(VerifyEmailViewModel model)
     {
         ViewData["HideSidebar"] = true;
@@ -426,7 +435,7 @@ public class AccountController : Controller
             string htmlbody = VerifyEmailTemplate.Replace("{CODE}", System.Net.WebUtility.HtmlEncode(token));
             try
             {
-                await _emailService.SendEmailAsync(email, "Confirmed Email Code", htmlbody);
+                await _emailService.SendEmailAsync(cleanEmail, "Confirmed Email Code", htmlbody);
                 TempData["SuccessMessage"] = "A new 6-Digit Code has been sent to your email";
             }
             catch
